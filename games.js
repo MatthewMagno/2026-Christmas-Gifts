@@ -332,18 +332,18 @@ Gm.G.Janine={dom:true,start(){
    tx:['DASH diet, exercise + start two agents (e.g. ACE-i/ARB with thiazide or CCB)','Admit and start IV nitroprusside','Recheck in 5 years','Caffeine and a beta-blocker alone'],txA:0,txW:'Stage 2 HTN usually needs lifestyle change plus medication, often two first-line drugs.'}];
   const el=$('quizBody');let i=0,mistakes=0;
   function render(step){
-    const p=C[i];
-    el.innerHTML=`<div class="qprog">Patient ${i+1} of 5</div><div class="qcard"><div style="font-size:54px">${p.e}</div><h3>${p.n}</h3><p>${p.c}</p></div>
+    const p=C[i];if(step==='dx'&&Gm.q3)Gm.q3.show(i);
+    el.innerHTML=`<div class="qprog">Patient ${i+1} of 5</div><div class="qcard"><h3>${p.e} ${p.n}</h3><p>${p.c}</p></div>
       <h3 style="margin:14px 0 8px">${step==='dx'?'What\'s the diagnosis?':'What\'s the treatment plan?'}</h3><div id="opts"></div><div id="qfb" class="note"></div>`;
     const opts=step==='dx'?p.dx:p.tx,ans=step==='dx'?p.dxA:p.txA;
     opts.forEach((o,k)=>{const b=document.createElement('button');b.className='btn ghost qopt';b.textContent=o;
-      b.onclick=()=>{if(k===ans){b.classList.add('ok');beep(660,.2,'triangle');$('qfb').textContent='✅ '+(step==='dx'?p.dxW:p.txW);
+      b.onclick=()=>{if(k===ans){b.classList.add('ok');beep(660,.2,'triangle');Gm.q3&&Gm.q3.good();$('qfb').textContent='✅ '+(step==='dx'?p.dxW:p.txW);
           [...document.querySelectorAll('.qopt')].forEach(x=>x.disabled=true);
           setTimeout(()=>{if(step==='dx')render('tx');else if(++i<5)render('dx');else done()},step==='dx'?1900:2300)}
-        else{mistakes++;b.classList.add('bad');b.disabled=true;beep(150,.2,'sawtooth');$('qfb').textContent='Not quite — think again, Doctor 🩺'}};
+        else{mistakes++;b.classList.add('bad');b.disabled=true;beep(150,.2,'sawtooth');Gm.q3&&Gm.q3.bad();$('qfb').textContent='Not quite — think again, Doctor 🩺'}};
       $('opts').appendChild(b)});
   }
-  function done(){el.innerHTML='<div style="font-size:70px;margin-top:40px">🩺</div><h2>Great work, Dr. Janine!</h2><p>All 5 patients treated.</p>';confetti();setTimeout(()=>Gm.win(),2200)}
+  function done(){el.innerHTML='<div style="font-size:70px;margin-top:40px">🩺</div><h2>Great work, Dr. Janine!</h2><p>All 5 patients treated.</p>';confetti();Gm.q3&&Gm.q3.good();setTimeout(()=>{Gm.q3&&Gm.q3.hide();Gm.win()},2200)}
   render('dx');
 }};
 

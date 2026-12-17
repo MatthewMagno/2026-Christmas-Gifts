@@ -86,6 +86,8 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
 #gintro{position:absolute;inset:0;background:rgba(5,10,30,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:5}
 #gskip{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;font-size:12px;opacity:.5;background:none;border:0;color:#fff;z-index:6}
 #s-quiz{justify-content:flex-start}
+#s-quiz.q3on{padding-top:calc(36vh + 8px);position:relative;z-index:2}
+#s-quiz.q3on .qcard{padding:10px 14px}
 .qcard{background:rgba(255,255,255,.1);border-radius:18px;padding:16px;text-align:left}.qcard h3{margin:4px 0}.qcard p{margin:0}
 .qprog{font-size:13px;opacity:.7;margin-bottom:8px;width:100%}
 .qopt{text-align:left;font-weight:500;font-size:15px;margin:6px 0}.qopt.ok{background:#2e9e5b}.qopt.bad{background:#a33;opacity:.6}
@@ -114,6 +116,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
  <div class="ctrl"><div id="joy"><div id="knob"></div></div><button id="act">🔫</button></div></section>
 <div id="polaroid" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);align-items:center;justify-content:center"><div style="background:#fff;color:#333;padding:12px 12px 18px;border-radius:6px;transform:rotate(-3deg);width:78%;max-width:320px;text-align:center;font-weight:700"><img id="polImg" style="width:100%;display:block;border-radius:3px"><div style="margin-top:10px">Mirador Las Torres, Chile ✨</div></div></div>
 <div id="flash" style="display:none;position:fixed;inset:0;background:#fff;z-index:45;pointer-events:none"></div>
+<canvas id="q3" style="display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:36vh;z-index:1"></canvas>
 <section class="screen" id="s-quiz"><div id="quizBody" style="width:100%"></div><p class="hint" style="font-size:11px">For fun — not real medical advice 😉</p></section>
 <section class="screen" id="s-reveal"><h1 id="rvT"></h1><p id="rvS"></p><div class="rvobj" id="rvO"></div><p class="hint" id="rvHint">👆 Tap it!</p><div class="gifts" id="rvGifts"><span>✈️</span><span>📸</span></div><button class="btn" id="rvBtn" style="display:none">Open my gifts</button></section>
 <!-- 2. pack -->
