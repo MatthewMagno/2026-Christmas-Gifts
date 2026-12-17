@@ -32,7 +32,7 @@ Gm.init=function(){
 };
 function kb(){if(!$('s-game').classList.contains('on'))return;if(keys.arrowleft||keys.arrowright||keys.arrowup||keys.arrowdown||keys.a||keys.d||keys.w||keys.s){IN.x=((keys.arrowright||keys.d)?1:0)-((keys.arrowleft||keys.a)?1:0);IN.y=((keys.arrowdown||keys.s)?1:0)-((keys.arrowup||keys.w)?1:0)}else if(!$('joy').matches(':active')){IN.x=IN.y=0}}
 function loop(t){if(!running)return;const dt=Math.min(.05,(t-last)/1000);last=t;
-  try{if(Gm.cel){Gm.cel.step(dt);Gm.cel.render()}else{cur.update(dt,IN);if(cur.three&&cur.render)cur.render()}}catch(e){console.error(e)}
+  try{if(Gm.cel){Gm.cel.step(dt);Gm.cel.render()}else{cur.update(dt,IN);if(Gm.achTick)Gm.achTick(dt);if(cur.three&&cur.render)cur.render()}}catch(e){console.error(e)}
   IN.press=false;
   const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);cx.save();cx.translate(ox,oy);cx.scale(S,S);cx.beginPath();cx.rect(0,0,LW,LH);cx.clip();
   try{if(!Gm.cel)cur.draw(cx)}catch(e){console.error(e)}cx.restore();requestAnimationFrame(loop)}
@@ -44,7 +44,7 @@ Gm.start=function(who){
   $('act').style.display=cur.btn?'flex':'none';IN.x=IN.y=0;IN.btn=false;running=false;show('s-game');resize();
   cx.clearRect(0,0,cv.width,cv.height);if(window.Net)Net.onGame(cur.btn);
 };
-Gm.celReset=function(){if(Gm.cel&&Gm.cel.dispose)Gm.cel.dispose();Gm.cel=null;$('celTxt').style.display=$('celBtn').style.display='none';const c=document.querySelector('.ctrl');if(c)c.style.display='';if(Gm.q3&&Gm.q3.hide)Gm.q3.hide()};
+Gm.celReset=function(){if(Gm.achReset)Gm.achReset();if(Gm.cel&&Gm.cel.dispose)Gm.cel.dispose();Gm.cel=null;$('celTxt').style.display=$('celBtn').style.display='none';const c=document.querySelector('.ctrl');if(c)c.style.display='';if(Gm.q3&&Gm.q3.hide)Gm.q3.hide()};
 Gm.win=function(){
   if(Gm.cel)return;
   if(me==='Gianeen'&&Gm.q3&&Gm.q3.ceremony){try{if(Gm.q3.ceremony())return}catch(e){console.error(e)}}
@@ -56,7 +56,7 @@ Gm.stop=()=>{running=false};
 // ---------- PATRICK: conduct the band ----------
 GAMES.Patrick=function(){
   const BI=.6,N=40,LEAD=2.6,HIT=70,SPD=140,dirs=[['↓',0,1],['←',-1,0],['→',1,0],['↑',0,-1]];
-  let t,notes,P,G,M,armed,fb,fbt,bounce,done,doneT,tick;
+  let t,notes,P,G,M,armed,fb,fbt,bounce,done,doneT,tick,streak=0;const ev=(self,k)=>{(self.ev=self.ev||[]).push(k)};
   return{
   title:'Conduct the Band',btn:null,text:'Wave your joystick in the direction of each arrow right when it reaches the ring — down, left, right, up, just like a real conductor. Keep the tempo and win first place!',
   init(){t=0;P=G=M=0;armed=true;fb='';fbt=0;bounce=0;done=false;doneT=0;tick=0;notes=Array.from({length:N},(_,i)=>({time:LEAD+i*BI,d:i%4,hit:0}))},
@@ -69,10 +69,10 @@ GAMES.Patrick=function(){
       if(m>.6&&armed){armed=false;
         const d=Math.abs(IN.x)>Math.abs(IN.y)?(IN.x<0?1:2):(IN.y>0?0:3);
         const n=notes.filter(n=>!n.hit&&Math.abs(n.time-t)<.34).sort((a,b)=>Math.abs(a.time-t)-Math.abs(b.time-t))[0];
-        if(n&&n.d===d){const e=Math.abs(n.time-t);n.hit=e<.16?2:1;if(n.hit===2){P++;fb='PERFECT!'}else{G++;fb='Good!'}fbt=.5;bounce=1;beep([392,440,494,523][d]*(1+(notes.indexOf(n)%8)/16),.2,'triangle',.1)}
-        else if(n){fb='Wrong way!';fbt=.5}
+        if(n&&n.d===d){const e=Math.abs(n.time-t);n.hit=e<.16?2:1;if(n.hit===2){P++;streak++;fb='PERFECT!';ev(this,'perfect');this.streak=streak}else{G++;streak=0;fb='Good!';ev(this,'good')}fbt=.5;bounce=1;beep([392,440,494,523][d]*(1+(notes.indexOf(n)%8)/16),.2,'triangle',.1)}
+        else if(n){fb='Wrong way!';fbt=.5;streak=0;ev(this,'wrong')}
       }
-      notes.forEach(n=>{if(!n.hit&&t>n.time+.34&&!n.miss){n.miss=1;M++;fb='Off beat…';fbt=.4}});
+      notes.forEach(n=>{if(!n.hit&&t>n.time+.34&&!n.miss){n.miss=1;M++;streak=0;this.misses=M;ev(this,'miss');fb='Off beat…';fbt=.4}});
       if(t>notes[N-1].time+.9){
         const pct=(P+G*.7)/N;
         if(pct>=.55){done=true;doneT=0;this.score=Math.round(pct*100)}
@@ -132,14 +132,16 @@ Gm.G.Gianeen={dom:true,start(){
   {n:'Rachel, 37',c:'Four weeks of low mood, loss of interest, poor sleep, low energy and trouble concentrating. PHQ-9 score 16. No thoughts of self-harm. TSH normal.',
    dx:['Major depressive disorder (moderate)','Bipolar disorder','Hypothyroidism','Normal sadness'],dxA:0,dxW:'≥ 2 weeks of depressed mood/anhedonia with functional impairment and PHQ-9 of 15–19 = moderate major depression.',
    tx:['SSRI (e.g. sertraline) + psychotherapy, follow up in 2–4 weeks','Benzodiazepine alone','Lithium','No follow-up needed'],txA:0,txW:'An SSRI plus therapy is first line; follow up early to check response, side effects and safety.'}];
+  const XTRA=['Also, I cannot stop thinking about the bouquet toss.','Also, I think I am allergic to Mondays.','Also, I may have sampled too much wedding cake.','Also, my phone is at 1 percent and I am taking it personally.','Also, my feet hurt from the heels.','Also, I lost the second shoe.','Also, the DJ playlist is not helping.','Also, I ate all of the bachelorette snacks.','Also, I need a hug and a nap.'];
+  const RX=['Take two dances and call me after the reception.','One slice of cake, no sharing.','Rest, fluids, and zero group texts.','Charge phone, stay off social media.','Flats for the after party.','Wear matching shoes. Doctor is judging.','Dance it off. Repeat nightly.','Replace snacks. Share the new ones.','Prescribed: brunch with the girls.'];
   const el=$('quizBody');let i=0,mistakes=0;
   function render(step){
-    const p=C[i];if(step==='dx'&&Gm.q3)Gm.q3.show(i,p.c);
+    const p=C[i];if(step==='dx'&&Gm.q3)Gm.q3.show(i,p.c+'  '+XTRA[i]);
     el.innerHTML=`<div class="qprog">Patient ${i+1} of ${C.length}</div><div class="qcard"><h3>${p.n}</h3><p>${p.c}</p></div>
       <h3 style="margin:14px 0 8px">${step==='dx'?'What\'s the diagnosis?':'What\'s the treatment plan?'}</h3><div id="opts"></div><div id="qfb" class="note"></div>`;
     const opts=step==='dx'?p.dx:p.tx,ans=step==='dx'?p.dxA:p.txA;
     opts.forEach((o,k)=>{const b=document.createElement('button');b.className='btn ghost qopt';b.textContent=o;
-      b.onclick=()=>{if(k===ans){b.classList.add('ok');beep(660,.2,'triangle');Gm.q3&&Gm.q3.good();$('qfb').textContent=(step==='dx'?p.dxW:p.txW);
+      b.onclick=()=>{if(k===ans){b.classList.add('ok');beep(660,.2,'triangle');Gm.q3&&Gm.q3.good();$('qfb').innerHTML=(step==='dx'?p.dxW:p.txW)+(step==='tx'?'<br><i>Rx: '+RX[i]+'</i>':'');
           [...document.querySelectorAll('.qopt')].forEach(x=>x.disabled=true);
           setTimeout(()=>{if(step==='dx')render('tx');else if(++i<C.length)render('dx');else done()},step==='dx'?1900:2300)}
         else{mistakes++;b.classList.add('bad');b.disabled=true;beep(150,.2,'sawtooth');Gm.q3&&Gm.q3.bad();$('qfb').textContent='Not quite. Think again, Doctor.'}};
