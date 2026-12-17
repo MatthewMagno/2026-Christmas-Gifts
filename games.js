@@ -127,7 +127,7 @@ Gm.G.Gianeen={dom:true,start(){
    tx:['SSRI (e.g. sertraline) + psychotherapy, follow up in 2–4 weeks','Benzodiazepine alone','Lithium','No follow-up needed'],txA:0,txW:'An SSRI plus therapy is first line; follow up early to check response, side effects and safety.'}];
   const el=$('quizBody');let i=0,mistakes=0;
   function render(step){
-    const p=C[i];if(step==='dx'&&Gm.q3)Gm.q3.show(i);
+    const p=C[i];if(step==='dx'&&Gm.q3)Gm.q3.show(i,p.c);
     el.innerHTML=`<div class="qprog">Patient ${i+1} of ${C.length}</div><div class="qcard"><h3>${p.n}</h3><p>${p.c}</p></div>
       <h3 style="margin:14px 0 8px">${step==='dx'?'What\'s the diagnosis?':'What\'s the treatment plan?'}</h3><div id="opts"></div><div id="qfb" class="note"></div>`;
     const opts=step==='dx'?p.dx:p.tx,ans=step==='dx'?p.dxA:p.txA;
