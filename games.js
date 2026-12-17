@@ -1,4 +1,4 @@
-// ===== Mini-game engine + 5 games (Tim, Janine, Patrick, Dad, Mom) =====
+// ===== Mini-game engine + 5 games (Tim, Gianeen, Patrick, Dad, Mom) =====
 const Gm={};
 const LW=360,LH=540;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
@@ -313,45 +313,57 @@ GAMES.Mom=function(){
 })();
 
 // ---------- JANINE: Family-medicine clinic quiz (5 patients) ----------
-Gm.G.Janine={dom:true,start(){
+Gm.G.Gianeen={dom:true,start(){
   const C=[
-  {e:'👧',n:'Lily, 4',c:'Fever of 102.5°F for 2 days, tugging her right ear, fussy and not sleeping. Had a head cold last week. Exam: red, bulging right tympanic membrane with poor mobility.',
-   dx:['Acute otitis media','Strep pharyngitis','Viral gastroenteritis','Bronchiolitis'],dxA:0,dxW:'Ear pulling + fever after a URI + a red, bulging, immobile TM = acute otitis media.',
-   tx:['High-dose amoxicillin + ibuprofen/acetaminophen for pain','Oral prednisone','Albuterol nebulizer','Daily loratadine'],txA:0,txW:'Amoxicillin (80–90 mg/kg/day) is first line, with analgesia for pain and fever.'},
-  {e:'👨',n:'Robert, 58',c:'BMI 33. Months of fatigue, constant thirst and frequent urination, blurry vision. Fasting glucose 168 mg/dL, HbA1c 8.4%. No ketones.',
-   dx:['Type 2 diabetes','Hyperthyroidism','Diabetes insipidus','Urinary tract infection'],dxA:0,dxW:'Classic symptoms + HbA1c ≥ 6.5% and elevated fasting glucose = type 2 diabetes.',
-   tx:['Lifestyle changes + metformin','Levothyroxine','Desmopressin','Nitrofurantoin'],txA:0,txW:'Metformin plus diet/exercise is first-line for most newly diagnosed T2DM (check kidney function).'},
-  {e:'🧑‍🎓',n:'Jake, 20',c:'Sore throat for 2 days, fever 101.8°F, no cough. Exam: tonsillar exudates and tender anterior cervical lymph nodes. Rapid strep test positive.',
-   dx:['Strep pharyngitis','Common cold','Allergic rhinitis','Epiglottitis'],dxA:0,dxW:'Fever, exudates, tender anterior nodes, no cough (Centor 4) + positive rapid test = Group A strep.',
-   tx:['Penicillin V or amoxicillin','Oseltamivir','Loratadine + fluticasone nasal spray','Prednisone alone'],txA:0,txW:'Penicillin or amoxicillin for 10 days prevents rheumatic fever and shortens symptoms.'},
-  {e:'👵',n:'Carol, 67',c:'Two days of burning with urination and frequency. No fever, no flank pain, no nausea. Urinalysis: positive leukocyte esterase and nitrites.',
+  {e:'👩',n:'Victoria, 29 · Maid of Honor',c:'Two days of burning with urination and urinary frequency. No fever, no flank pain, no vaginal discharge. Urinalysis: positive leukocyte esterase and nitrites.',
    dx:['Uncomplicated cystitis (UTI)','Pyelonephritis','Kidney stone','Vaginal yeast infection'],dxA:0,dxW:'Dysuria + frequency with a positive UA and no systemic signs = uncomplicated cystitis.',
    tx:['Nitrofurantoin for 5 days','Admit for IV ceftriaxone','Fluconazole','Oxybutynin only'],txA:0,txW:'Nitrofurantoin x5 days is a first-line option for uncomplicated cystitis (if kidney function is OK).'},
-  {e:'🧔',n:'Frank, 52',c:'Morning headaches. BP 168/104 today and 164/102 at a visit last week. No chest pain, vision change, or confusion. BMI 31, no diabetes. Labs normal.',
+  {e:'👩',n:'Jordane, 34 · Matron of Honor',c:'Sore throat for 2 days, fever 101.8°F, no cough. Exam: tonsillar exudates and tender anterior cervical lymph nodes. Rapid strep test positive.',
+   dx:['Strep pharyngitis','Common cold','Allergic rhinitis','Epiglottitis'],dxA:0,dxW:'Fever, exudates, tender anterior nodes, no cough (Centor 4) + positive rapid test = Group A strep.',
+   tx:['Penicillin V or amoxicillin','Oseltamivir','Loratadine + fluticasone nasal spray','Prednisone alone'],txA:0,txW:'Penicillin or amoxicillin for 10 days prevents rheumatic fever and shortens symptoms.'},
+  {e:'👩',n:'Andreina, 41',c:'Months of fatigue, weight gain, constipation, dry skin and feeling cold all the time. Exam: slow reflexes. TSH 12 mIU/L (high), free T4 low.',
+   dx:['Hypothyroidism','Hyperthyroidism','Iron-deficiency anemia','Type 2 diabetes'],dxA:0,dxW:'Classic symptoms with a high TSH and low free T4 = primary hypothyroidism.',
+   tx:['Levothyroxine','Methimazole','Metformin','Oral iron only'],txA:0,txW:'Daily levothyroxine replaces the missing thyroid hormone; recheck TSH in 6–8 weeks.'},
+  {e:'👩',n:'Alexis, 26',c:'Nighttime cough and wheezing, chest tightness when she runs or breathes cold air. History of eczema and hay fever. Exam: expiratory wheeze; peak flow varies day to day.',
+   dx:['Asthma','COPD','Pneumonia','Panic disorder'],dxA:0,dxW:'Episodic wheeze, triggers, atopy and variable airflow = asthma.',
+   tx:['Inhaled corticosteroid controller + albuterol as needed','Antibiotics for 7 days','Daily oral prednisone long-term','Cough suppressant only'],txA:0,txW:'Inhaled steroid controller plus a rescue inhaler (albuterol) is the backbone of asthma care.'},
+  {e:'👩',n:'Sara, 52',c:'Morning headaches. BP 162/102 today and 158/100 at a visit last week. No chest pain, vision change, or confusion. BMI 31, no diabetes. Labs normal.',
    dx:['Stage 2 hypertension','Hypertensive emergency','Hypothyroidism','Migraine only'],dxA:0,dxW:'Repeated readings ≥ 140/90 = hypertension; no end-organ damage so it is not an emergency.',
-   tx:['DASH diet, exercise + start two agents (e.g. ACE-i/ARB with thiazide or CCB)','Admit and start IV nitroprusside','Recheck in 5 years','Caffeine and a beta-blocker alone'],txA:0,txW:'Stage 2 HTN usually needs lifestyle change plus medication, often two first-line drugs.'}];
+   tx:['DASH diet, exercise + start medication (ACE-i/ARB, thiazide or CCB)','Admit and start IV nitroprusside','Recheck in 5 years','Caffeine and a beta-blocker alone'],txA:0,txW:'Stage 2 HTN usually needs lifestyle change plus medication, often two first-line drugs.'},
+  {e:'👩',n:'Phoebe, 58',c:'BMI 33. Months of fatigue, constant thirst and frequent urination, blurry vision. Fasting glucose 168 mg/dL, HbA1c 8.4%. No ketones.',
+   dx:['Type 2 diabetes','Hyperthyroidism','Diabetes insipidus','Urinary tract infection'],dxA:0,dxW:'Classic symptoms + HbA1c ≥ 6.5% and elevated fasting glucose = type 2 diabetes.',
+   tx:['Lifestyle changes + metformin','Levothyroxine','Desmopressin','Nitrofurantoin'],txA:0,txW:'Metformin plus diet/exercise is first-line for most newly diagnosed T2DM (check kidney function).'},
+  {e:'👩',n:'Francine, 31',c:'Throbbing one-sided headache for 6 hours with nausea, light and sound sensitivity, preceded by zig-zag flashing lights in her vision. Normal neuro exam. Similar episodes before.',
+   dx:['Migraine with aura','Tension-type headache','Cluster headache','Subarachnoid hemorrhage'],dxA:0,dxW:'Unilateral throbbing headache with nausea, photophobia and a visual aura = migraine with aura.',
+   tx:['Triptan (e.g. sumatriptan) ± an NSAID, in a dark quiet room','Opioids daily','Antibiotics','Start estrogen birth control'],txA:0,txW:'Triptans (with an NSAID) abort a migraine. Estrogen-containing contraception is avoided with aura.'},
+  {e:'👩',n:'Tara, 45',c:'Burning behind the breastbone after meals and when lying down, sour taste in her mouth, for 3 months. No trouble swallowing, weight loss, or black stools.',
+   dx:['GERD (acid reflux)','Heart attack','Peptic ulcer with bleeding','Gallstones'],dxA:0,dxW:'Post-meal heartburn, regurgitation, worse lying down, no alarm features = GERD.',
+   tx:['Lifestyle changes + 4–8 week trial of a proton pump inhibitor','Urgent surgery','Daily NSAIDs','Antibiotics for 14 days'],txA:0,txW:'Lifestyle changes plus an empiric PPI trial is standard when there are no alarm symptoms.'},
+  {e:'👩',n:'Rachel, 37',c:'Four weeks of low mood, loss of interest, poor sleep, low energy and trouble concentrating. PHQ-9 score 16. No thoughts of self-harm. TSH normal.',
+   dx:['Major depressive disorder (moderate)','Bipolar disorder','Hypothyroidism','Normal sadness'],dxA:0,dxW:'≥ 2 weeks of depressed mood/anhedonia with functional impairment and PHQ-9 of 15–19 = moderate major depression.',
+   tx:['SSRI (e.g. sertraline) + psychotherapy, follow up in 2–4 weeks','Benzodiazepine alone','Lithium','No follow-up needed'],txA:0,txW:'An SSRI plus therapy is first line; follow up early to check response, side effects and safety.'}];
   const el=$('quizBody');let i=0,mistakes=0;
   function render(step){
     const p=C[i];if(step==='dx'&&Gm.q3)Gm.q3.show(i);
-    el.innerHTML=`<div class="qprog">Patient ${i+1} of 5</div><div class="qcard"><h3>${p.e} ${p.n}</h3><p>${p.c}</p></div>
+    el.innerHTML=`<div class="qprog">Patient ${i+1} of ${C.length}</div><div class="qcard"><h3>${p.e} ${p.n}</h3><p>${p.c}</p></div>
       <h3 style="margin:14px 0 8px">${step==='dx'?'What\'s the diagnosis?':'What\'s the treatment plan?'}</h3><div id="opts"></div><div id="qfb" class="note"></div>`;
     const opts=step==='dx'?p.dx:p.tx,ans=step==='dx'?p.dxA:p.txA;
     opts.forEach((o,k)=>{const b=document.createElement('button');b.className='btn ghost qopt';b.textContent=o;
       b.onclick=()=>{if(k===ans){b.classList.add('ok');beep(660,.2,'triangle');Gm.q3&&Gm.q3.good();$('qfb').textContent='✅ '+(step==='dx'?p.dxW:p.txW);
           [...document.querySelectorAll('.qopt')].forEach(x=>x.disabled=true);
-          setTimeout(()=>{if(step==='dx')render('tx');else if(++i<5)render('dx');else done()},step==='dx'?1900:2300)}
+          setTimeout(()=>{if(step==='dx')render('tx');else if(++i<C.length)render('dx');else done()},step==='dx'?1900:2300)}
         else{mistakes++;b.classList.add('bad');b.disabled=true;beep(150,.2,'sawtooth');Gm.q3&&Gm.q3.bad();$('qfb').textContent='Not quite — think again, Doctor 🩺'}};
       $('opts').appendChild(b)});
     if(window.Net&&Net.quiz)Net.quiz(opts,step==='dx'?'Diagnosis':'Treatment',p.n);Gm.quizAns=k=>{const q=document.querySelectorAll('.qopt')[k];if(q&&!q.disabled)q.click()};
   }
-  function done(){el.innerHTML='<div style="font-size:70px;margin-top:40px">🩺</div><h2>Great work, Dr. Janine!</h2><p>All 5 patients treated.</p>';confetti();Gm.q3&&Gm.q3.good();setTimeout(()=>{Gm.q3&&Gm.q3.hide();Gm.win()},2200)}
+  function done(){el.innerHTML='<div style="font-size:70px;margin-top:40px">🩺</div><h2>Great work, Dr. Gianeen!</h2><p>All 9 bridesmaids treated.</p>';confetti();Gm.q3&&Gm.q3.good();setTimeout(()=>{Gm.q3&&Gm.q3.hide();Gm.win()},2200)}
   render('dx');
 }};
 
 // ---------- Reveal: tap the prize, discover TWO gifts ----------
 const REVEALS={
  Tim:{o:'🏺',t:'You made it into Petra!',s:'The Treasury is open. Something is hidden inside…'},
- Janine:{o:'👜',t:'Shift complete, Dr. Janine!',s:'Your doctor\'s bag feels heavier than usual…'},
+ Gianeen:{o:'👜',t:'Shift complete, Dr. Gianeen!',s:'Your doctor\'s bag feels heavier than usual…'},
  Patrick:{o:'🏆',t:'First place!',s:'Tap the trophy and look inside the cup…'},
  Dad:{o:'⛳',t:'What a round!',s:'Something is sitting in the 18th hole…'},
  Mom:{o:'🎁',t:'What a view!',s:'Look closer — something is shimmering in the water…'}};

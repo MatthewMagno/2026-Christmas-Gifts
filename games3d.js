@@ -1,4 +1,4 @@
-// ===== True-3D versions (Three.js) of Tim, Dad, Mom, Patrick + Janine's clinic. Falls back to the flat games if WebGL is unavailable. =====
+// ===== True-3D versions (Three.js) of Tim, Dad, Mom, Patrick + Gianeen's clinic. Falls back to the flat games if WebGL is unavailable. =====
 (function(){
 if(typeof THREE==='undefined'||typeof Gfx==='undefined')return;
 try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))return}catch(e){return}
@@ -193,7 +193,8 @@ G.Patrick=function(){const g=base();g.three=true;let sc,cam,band=[],lights=[],ar
     B(sc,50,1.2,.8,0xd4af37,0,20.5,-13,{m:mat(0xd4af37,{metalness:.9,roughness:.3})});
     for(const s of[-1,1]){B(sc,.8,22,26,0x5e0f26,s*23,10,-3);for(let k=0;k<5;k++){const p=Cy(sc,.5,.5,20,0xd4af37,s*21.6,9,-12+k*5,{m:mat(0xd4af37,{metalness:.8,roughness:.35})})}}
     const cols=[0xe8b923,0xc0392b,0x2e86de,0x27ae60,0x8e44ad],hairs=[0x222,0x4a3020,0x111,0x7a5a3a,0xb08a4a];
-    for(let r=0;r<3;r++)for(let i=0;i<7;i++){const k=(i+r)%5;const m=person(0xf4f4f4,hairs[(i*3+r)%5],0x151515,{s:1.12,sleeve:0xf4f4f4,long:(i+r)%4===0,bun:(i+r)%4===1,shoe:0x111});const tie=B(m,.12,.5,.06,cols[k],0,1.45,.22,{r:.02});m.position.set(-9+i*3,.6*r+.15,-5.5-r*3.2);m.rotation.y=Math.PI;m.userData.y0=m.position.y;instrument(m,k);m.userData.arms.forEach(a=>a.rotation.x=-.9);shade(m);sc.add(m);band.push(m)}
+    const GM=[['Guillermo','Best Man'],['Luke','Best Man'],['Calvin',''],['Andrew',''],['Michael',''],['Matthew',''],['Timothy',''],['Jevh',''],['Allen','']];
+    GM.forEach((nm,n)=>{const r=Math.floor(n/3),i=n%3,k=n%5;const m=person(0xf4f4f4,hairs[n%5],0x151515,{s:1.25,sleeve:0xf4f4f4,shoe:0x111});B(m,.12,.5,.06,cols[k],0,1.45,.22,{r:.02});m.position.set(-4.4+i*4.4+(r%2)*.9,.6*r+.15,-5.5-r*3.2);m.rotation.y=Math.PI;m.userData.y0=m.position.y;instrument(m,k);m.userData.arms.forEach(a=>a.rotation.x=-.9);const tg=F.tag(nm[0],nm[1],3.15);tg.scale.set(2.5/1.25,.93/1.25,1);m.add(tg);shade(m);sc.add(m);band.push(m)});
     const tint=[0xffd54f,0xff7043,0x4fc3f7,0x81c784,0xba68c8];
     for(let i=0;i<5;i++){const L=new T.SpotLight(tint[i],40,50,.45,.5,1);L.position.set(-12+i*6,18,4);L.target.position.set(-9+i*4.5,0,-6);sc.add(L,L.target);lights.push(L);const bm=new T.Mesh(new T.ConeGeometry(2.6,18,20,1,true),new T.MeshBasicMaterial({color:tint[i],transparent:true,opacity:.07,side:T.DoubleSide,depthWrite:false}));bm.position.set(-12+(-9+i*4.5+12-i*6)*.5+i*6-i*6,9,0);bm.position.set((-12+i*6+(-9+i*4.5))/2,9,-1);bm.lookAt(-9+i*4.5,0,-6);bm.rotateX(Math.PI/2);beams.push(bm);sc.add(bm)}
     for(let r=0;r<3;r++)for(let i=0;i<15;i++){const a=new T.Group();Cap(a,.38,.6,0x0c0c14,0,.7,0);Sp(a,.3,0x0c0c14,0,1.5,0);a.position.set(-19+i*2.7+(r%2)*1.3+Math.random()*.4,-.2+r*.15,13.5-r*1.3);a.userData.ph=Math.random()*6;sc.add(a);aud.push(a)}
@@ -209,7 +210,7 @@ G.Patrick=function(){const g=base();g.three=true;let sc,cam,band=[],lights=[],ar
     lights.forEach((L,i)=>L.intensity=36+bz*50+Math.sin(t*2+i)*4);beams.forEach((b,i)=>b.material.opacity=.06+bz*.08);
     const sL=new T.Vector3(-.45,2.2,7.2),sR=new T.Vector3(.45,2.2,7.2),hl=new T.Vector3(-.9+smooth.x*1.3,2.6-smooth.y*1.0,5.7),hr2=new T.Vector3(.9+smooth.x*1.3,2.6-smooth.y*1.0,5.7);
     hL.position.copy(hl);hR.position.copy(hr2);limb(armL,sL,hl);limb(armR,sR,hr2);g.baton.position.copy(hr2).add(new T.Vector3(0,.35,-.55));g.baton.rotation.x=Math.PI/2.4;g.cd.userData.arms.forEach(a=>a.visible=false)};
-  g.render=function(){if(!cam)return;cam.position.set(0,3.8,11.2);cam.lookAt(0,2.7,-4);renderer().render(sc,cam)};
+  g.render=function(){if(!cam)return;cam.position.set(0,4.2,11.4);cam.lookAt(0,5.2,-5);renderer().render(sc,cam)};
   return g}})();
 
 // ======================== MOM — Patagonia (3D bus ride + hike) ========================
@@ -315,7 +316,7 @@ G.Mom=function(){
 // ======================== JANINE — 3D clinic room behind the quiz ========================
 (function(){
 let r3=null,sc,cam,doc,pats=[],cur=-1,t=0,raf=0,react=0,mood=0,on=false,walk=0;
-const looks=[{s:.62,shirt:0xff8fb1,hair:0xe0b040,pants:0x6a7fd0,pig:1},{s:1.1,shirt:0x5b7fa6,hair:0x6a6a6a,pants:0x3a3a4a},{s:1,shirt:0x2e7d32,hair:0x2a1a10,pants:0x33415a},{s:.95,shirt:0xb06fb0,hair:0xdddddd,pants:0x4a4a5a,bun:1},{s:1.05,shirt:0xb8602a,hair:0x3a3a3a,pants:0x2a3548}];
+const looks=[{n:'Victoria',r:'Maid of Honor',shirt:0xe86f9a,hair:0x2a1a10,pants:0x33415a,long:1},{n:'Jordane',r:'Matron of Honor',shirt:0x5b8fd6,hair:0x7a4a2a,pants:0x2a3548,bun:1},{n:'Andreina',r:'',shirt:0x8e6fd0,hair:0x1a1a1a,pants:0x3a3a4a,long:1},{n:'Alexis',r:'',shirt:0x3fb59a,hair:0x4a2a1a,pants:0x33415a},{n:'Sara',r:'',shirt:0xe0a030,hair:0x8a5a2a,pants:0x4a4a5a,long:1},{n:'Phoebe',r:'',shirt:0xd05a4a,hair:0x2a1a10,pants:0x2a3548,bun:1},{n:'Francine',r:'',shirt:0x4a90c2,hair:0x1a1a1a,pants:0x3a3a4a,long:1},{n:'Tara',r:'',shirt:0xb06fb0,hair:0x6a3a1a,pants:0x33415a},{n:'Rachel',r:'',shirt:0x6fbf6a,hair:0xc9a050,pants:0x4a4a5a,long:1}];
 function build(){
   r3=setupR(new T.WebGLRenderer({canvas:$('q3'),antialias:true}));
   sc=scene([[0,'#e6f1f8'],[1,'#e6f1f8']],0xdcecf5,20,60,0xfff7ea,1.8);sc.userData.sun.position.set(6,14,10);sc.userData.sun.target.position.set(0,0,0);cam=new T.PerspectiveCamera(46,1,.1,80);
@@ -335,7 +336,7 @@ function build(){
   doc=person(0xdfe9f3,0x2a1a10,0x3a4a66,{long:true,coat:0xffffff,sleeve:0xffffff,s:1.12});doc.position.set(-1.8,0,1);doc.rotation.y=.5;
   const st=new T.Mesh(new T.TorusGeometry(.26,.035,8,20),mat(0x222));st.position.set(0,1.62,.12);st.rotation.x=1.25;doc.add(st);Cy(doc,.04,.04,.55,0x222,.12,1.35,.26,{seg:8});Sp(doc,.1,0xb8bcc4,.12,1.05,.3,{seg:12,seg2:8,metalness:.8});
   B(doc,.34,.42,.04,0xffffff,.22,1.5,.2,{r:.01});doc.userData.arms[0].rotation.x=-.9;sc.add(shade(doc));
-  for(let i=0;i<5;i++){const l=looks[i],g=person(l.shirt,l.hair,l.pants,{s:l.s,pig:l.pig,bun:l.bun});g.visible=false;g.rotation.y=-.5;sc.add(shade(g));pats.push(g)}
+  for(let i=0;i<looks.length;i++){const l=looks[i],g=person(l.shirt,l.hair,l.pants,{long:l.long,bun:l.bun});const tg=F.tag(l.n,l.r,3.15);g.add(tg);g.visible=false;g.rotation.y=-.5;sc.add(shade(g));pats.push(g)}
 }
 function loop(){if(!on)return;raf=requestAnimationFrame(loop);const dt=.016;t+=dt;react=Math.max(0,react-dt);
   const c=$('q3'),w=c.clientWidth||360,h=c.clientHeight||300;if(c.width!==Math.round(w*r3.getPixelRatio())){r3.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}

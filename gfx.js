@@ -55,4 +55,6 @@ G.person=(shirt,hair,pants,o)=>{o=o||{};const g=new T.Group(),skin=o.skin||0xf0c
   const la=mk(-1),ra=mk(1);
   const mkl=(sx)=>{const piv=new T.Group();piv.position.set(sx*.13,.88,0);G.Cap(piv,.1,.5,pants||0x2d3a55,0,-.4,0);G.B(piv,.17,.1,.3,o.shoe||0x222222,0,-.82,.05,{r:.04});g.add(piv);return piv};
   const ll=mkl(-1),rl=mkl(1);g.userData={legs:[ll,rl],arms:[la,ra],head};g.scale.setScalar(o.s||1);return g};
+G.tag=(name,sub,y)=>{const c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');x.fillStyle='rgba(15,20,40,.78)';x.beginPath();x.roundRect?x.roundRect(6,6,244,84,22):x.rect(6,6,244,84);x.fill();x.strokeStyle='rgba(255,212,92,.9)';x.lineWidth=3;x.stroke();x.textAlign='center';x.fillStyle='#fff';x.font='bold '+(sub?40:46)+'px -apple-system,Segoe UI,sans-serif';x.fillText(name,128,sub?46:60);if(sub){x.fillStyle='#ffd45c';x.font='bold 24px -apple-system,Segoe UI,sans-serif';x.fillText(sub,128,76)}
+  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,fog:false,depthWrite:false}));s.scale.set(2.2,.82,1);s.position.y=y||3.1;s.renderOrder=10;return s};
 return G})();
