@@ -32,6 +32,7 @@ function onTV(d){
 }
 function uiPress(){
   if($('s-game').classList.contains('on')&&$('gintro').style.display!=='none'){$('gstart').click();return}
+  if($('celBtn').style.display==='block'){$('celBtn').click();return}
   if($('s-reveal').classList.contains('on')){if($('rvBtn').style.display!=='none')$('rvBtn').click();else $('rvO').click()}
 }
 // called by the games
