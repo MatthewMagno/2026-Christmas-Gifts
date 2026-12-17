@@ -368,7 +368,7 @@ async function postReq(data){
       if(!NOTIFY_EMAIL)throw new Error('no email configured');
       const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
       const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(NOTIFY_EMAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:ac.signal});
-      clearTimeout(to);if(r.ok)return true;
+      clearTimeout(to);if(r.ok){let j=null;try{j=await r.json()}catch(e){}if(j&&(j.success===true||j.success==='true'))return true}
     }catch(e){}
     await new Promise(r=>setTimeout(r,900*(k+1)));
   }
