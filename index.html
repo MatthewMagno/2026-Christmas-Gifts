@@ -108,10 +108,12 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
 </section>
 
 
-<section class="screen" id="s-game"><div class="stage"><canvas id="gcv"></canvas>
+<section class="screen" id="s-game"><div class="stage"><canvas id="g3" style="position:absolute;inset:0;width:100%;height:100%;display:none"></canvas><canvas id="gcv"></canvas>
  <button id="gskip">Skip game</button>
  <div id="gintro"><div style="font-size:54px">🎮</div><h1 id="gtitle"></h1><p id="gtext"></p><button class="btn" id="gstart">Let's go!</button></div></div>
  <div class="ctrl"><div id="joy"><div id="knob"></div></div><button id="act">🔫</button></div></section>
+<div id="polaroid" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);align-items:center;justify-content:center"><div style="background:#fff;color:#333;padding:12px 12px 18px;border-radius:6px;transform:rotate(-3deg);width:78%;max-width:320px;text-align:center;font-weight:700"><img id="polImg" style="width:100%;display:block;border-radius:3px"><div style="margin-top:10px">Mirador Las Torres, Chile ✨</div></div></div>
+<div id="flash" style="display:none;position:fixed;inset:0;background:#fff;z-index:45;pointer-events:none"></div>
 <section class="screen" id="s-quiz"><div id="quizBody" style="width:100%"></div><p class="hint" style="font-size:11px">For fun — not real medical advice 😉</p></section>
 <section class="screen" id="s-reveal"><h1 id="rvT"></h1><p id="rvS"></p><div class="rvobj" id="rvO"></div><p class="hint" id="rvHint">👆 Tap it!</p><div class="gifts" id="rvGifts"><span>✈️</span><span>📸</span></div><button class="btn" id="rvBtn" style="display:none">Open my gifts</button></section>
 <!-- 2. pack -->
@@ -181,7 +183,9 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
 </div></div>
 
 <script src="airports.js"></script>
+<script src="three.min.js"></script>
 <script src="games.js"></script>
+<script src="games3d.js"></script>
 <script>
 // ======= SETTINGS =======
 // Redemption emails go here (via FormSubmit.co — first submission sends a one-time confirmation link to this address).
