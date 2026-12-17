@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-title" content="Free Flight">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0b1d3a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none;margin:0;height:100%;background:#0b1d3a;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
 body{background:radial-gradient(circle at 50% 0,#27408b 0,#0b1d3a 60%) fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .screen{display:none;min-height:100vh;padding:28px 20px;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:480px;margin:auto}
 .screen.on{display:flex}
@@ -64,7 +64,7 @@ canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
 /* form */
 form{width:100%;text-align:left}
 label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
-input,select,textarea{width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;background:#fff;color:#111;font-family:inherit}
+input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;padding:13px;border-radius:12px;border:0;font-size:16px;background:#fff;color:#111;font-family:inherit}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:rgba(255,255,255,.14);padding:10px 14px;border-radius:999px;font-size:15px;display:flex;gap:8px;align-items:center;cursor:pointer}
 .chip input{width:auto;margin:0}
@@ -128,25 +128,23 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:0;font-s
     <div id="destAir"></div>
     <label>When?</label>
     <div class="chips">
-      <label class="chip sel" id="m1"><input type="radio" name="mode" value="specific" checked>Specific dates</label>
-      <label class="chip" id="m2"><input type="radio" name="mode" value="general">General timeframe</label>
+      <label class="chip sel" id="m1"><input type="radio" name="mode" value="specific" checked>Exact dates</label>
+      <label class="chip" id="m2"><input type="radio" name="mode" value="general">Relative / flexible</label>
     </div>
     <div id="specific"><label>Leave</label><input type="date" id="d1"><label>Return</label><input type="date" id="d2"></div>
-    <div id="general" style="display:none"><label>Month / timeframe</label><input id="when" placeholder="e.g. mid-June, or sometime in the summer"></div>
+    <div id="general" style="display:none"><label>Roughly when?</label><div class="chips" id="whenChips"></div><input type="hidden" id="when"></div>
     <label>Travel with family? <span style="opacity:.6;font-weight:400">(optional)</span></label>
     <div class="chips" id="group"></div>
     <div class="note">Each person gets their own free round trip — pick people here if you'd like to redeem together and Matthew will book you on the same trip. Domestic flights only.</div>
-    <label>Anything else?</label>
-    <textarea id="msg" rows="3" placeholder="Flexible dates, bags, special requests…"></textarea>
-    <button class="btn" type="submit" id="send">Send request to Matthew</button>
+    <button class="btn" type="submit" id="send">Send</button>
     <button class="btn ghost" type="button" id="back">Back</button>
   </form>
 </section>
 
 <!-- 5. sent -->
 <section class="screen" id="s-sent">
-  <div style="font-size:70px">📬</div><h1>Request sent!</h1>
-  <p id="sentMsg">Matthew got your request and will get back to you to book it.</p>
+  <div style="font-size:70px">📬</div><h1>You're all set!</h1>
+  <p id="sentMsg">I've been notified! Matthew will reach out to book your flight.</p>
   <button class="btn" id="home">Back to my gift</button>
 </section>
 
@@ -263,6 +261,9 @@ document.querySelectorAll('[name=mode]').forEach(r=>r.onchange=()=>{
   const g=r.value==='general'&&r.checked;
   if(r.checked){$('specific').style.display=g?'none':'';$('general').style.display=g?'':'none';$('m1').classList.toggle('sel',!g);$('m2').classList.toggle('sel',g)}
 });
+(function(){const o=['Next month','In 2–3 months','Spring','Summer','Fall','Winter / holidays','Super flexible'];
+ $('whenChips').innerHTML=o.map(x=>`<label class="chip"><input type="radio" name="wc" value="${x}" style="display:none">${x}</label>`).join('');
+ $('whenChips').addEventListener('change',e=>{$('when').value=e.target.value;document.querySelectorAll('#whenChips .chip').forEach(c=>c.classList.toggle('sel',c.querySelector('input').checked))})})();
 function buildGroup(){
   const g=$('group');g.innerHTML='';
   FAMILY.filter(n=>n!==me).forEach(n=>{
@@ -271,6 +272,7 @@ function buildGroup(){
   if(COUPLES[me]){const l=document.createElement('div');l.className='note';l.style.width='100%';l.textContent=`💡 Want to redeem with ${COUPLES[me]}? Just tap their name.`;g.appendChild(l)}
 }
 $('redeem').onclick=()=>{buildGroup();show('s-form')};
+document.addEventListener('dragstart',e=>e.preventDefault());
 $('replay').onclick=()=>{$('hello').textContent='Hi '+me+'! Let\'s do it again 🎁';show('s-pack')};
 $('back').onclick=()=>show('s-card');
 $('home').onclick=()=>{renderCard();show('s-card')};
@@ -279,7 +281,8 @@ $('f').onsubmit=async e=>{
   e.preventDefault();
   const mode=document.querySelector('[name=mode]:checked').value;
   const when=mode==='specific'?`${$('d1').value||'?'} → ${$('d2').value||'?'}`:($('when').value||'(not given)');
-  if(mode==='specific'&&(!$('d1').value||!$('d2').value))return alert('Please pick both dates (or switch to General timeframe).');
+  if(mode==='specific'&&(!$('d1').value||!$('d2').value))return alert('Pick both dates, or switch to Relative / flexible.');
+  if(mode==='general'&&!$('when').value)return alert('Tap roughly when you want to go.');
   const air=[...document.querySelectorAll('[name=air]:checked')].map(b=>b.value).join(', ')||'n/a';
   const group=[...document.querySelectorAll('#group input:checked')].map(b=>b.value);
   const data={
@@ -287,21 +290,19 @@ $('f').onsubmit=async e=>{
     Who:me,From:$('from').selectedOptions[0].textContent,
     Destination:($('dest').value)+(cityKey?` (${cityKey})`:''),"Destination airports":air,
     "Date type":mode==='specific'?'Specific dates':'General timeframe',When:when,
-    "Traveling with":group.length?group.join(', '):'Just them',Notes:$('msg').value||'(none)'
+    "Traveling with":group.length?group.join(', '):'Just them',Notes:'(none)'
   };
   const btn=$('send');btn.disabled=true;btn.textContent='Sending…';
   try{
     if(!NOTIFY_EMAIL)throw new Error('no email configured');
     const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(NOTIFY_EMAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
     if(!r.ok)throw new Error('send failed');
-    L.set('redeemed_'+me,Date.now());$('sentMsg').textContent='Matthew got your request and will get back to you to book it.';
+    L.set('redeemed_'+me,Date.now());
     show('s-sent');confetti();
   }catch(err){
-    // fallback: open the email app with the details pre-filled
-    const body=Object.entries(data).filter(([k])=>k[0]!=='_').map(([k,v])=>k+': '+v).join('\n');
-    location.href=`mailto:${!NOTIFY_EMAIL?'':NOTIFY_EMAIL}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}`;
+    alert("Hmm, that didn't go through. Check your connection and try again!");
   }
-  btn.disabled=false;btn.textContent='Send request to Matthew';
+  btn.disabled=false;btn.textContent='Send';
 };
 
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
