@@ -31,7 +31,7 @@ function onTV(d){
   else if(d.t==='ans'){Gm.quizAns&&Gm.quizAns(d.k)}
 }
 function uiPress(){
-  if($('s-game').classList.contains('on')&&$('gintro').style.display!=='none'){$('gstart').click();return}
+  if($('s-game').classList.contains('on')&&$('gintro').style.display!=='none'){if($('gresume').style.display!=='none')$('gresume').click();else $('gstart').click();return}
   if($('celBtn').style.display==='block'){$('celBtn').click();return}
   if($('s-reveal').classList.contains('on')){if($('rvBtn').style.display!=='none')$('rvBtn').click();else $('rvO').click()}
 }

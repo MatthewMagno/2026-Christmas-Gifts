@@ -26,7 +26,9 @@ Gm.init=function(){
   const au=()=>{IN.btn=false;ab.classList.remove('dn')};ab.addEventListener('pointerup',au);ab.addEventListener('pointercancel',au);
   addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' '||e.key==='z'){if(!IN.btn)IN.press=true;IN.btn=true}kb()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key===' '||e.key==='z')IN.btn=false;kb()});
-  $('gstart').onclick=()=>{$('gintro').style.display='none';cur.init();if(cur.three&&cur.resize)cur.resize();running=true;last=performance.now();requestAnimationFrame(loop)};
+  const startRun=()=>{$('gintro').style.display='none';cur.init();if(cur.three&&cur.resize)cur.resize();running=true;last=performance.now();requestAnimationFrame(loop)};
+  $('gstart').onclick=()=>{Gm.resume=null;Gm.prog.clear();startRun()};
+  $('gresume').onclick=()=>{const pr=Gm.prog.get();Gm.resume=pr;startRun();if(pr&&pr.ph==='gift')Gm.win()};
   $('gskip').onclick=()=>{if(confirm('Skip the game and go straight to your gift?')){if(!running&&cur&&cur.prize&&$('gintro').style.display!=='none'){$('gintro').style.display='none';cur.init();if(cur.three&&cur.resize)cur.resize();running=true;last=performance.now();requestAnimationFrame(loop)}Gm.win()}};
   $('celBtn').onclick=()=>Gm.finish();
 };
@@ -38,19 +40,21 @@ function loop(t){if(!running)return;const dt=Math.min(.05,(t-last)/1000);last=t;
   try{if(!Gm.cel)cur.draw(cx)}catch(e){console.error(e)}cx.restore();requestAnimationFrame(loop)}
 const GAMES={};Gm.G=GAMES;
 Gm.start=function(who){
-  const g=GAMES[who];if(!g)return;Gm.celReset();
+  const g=GAMES[who];if(!g)return;Gm.celReset();Gm.resume=null;
   if(g.dom){show('s-quiz');if(window.Net)Net.onGame(null);g.start();return}
   cur=g();$('g3').style.display=cur.three?'block':'none';$('gintro').style.display='flex';$('gtitle').textContent=cur.title;$('gtext').textContent=cur.text;$('act').textContent=cur.btn;
   $('act').style.display=cur.btn?'flex':'none';IN.x=IN.y=0;IN.btn=false;running=false;show('s-game');resize();
+  {const pr=Gm.prog.get(),rb=$('gresume');rb.style.display=pr?'block':'none';if(pr)rb.textContent=pr.ph==='gift'?'Open my gift':'Continue where I left off'}
   cx.clearRect(0,0,cv.width,cv.height);if(window.Net)Net.onGame(cur.btn);
 };
+Gm.prog={get(){try{const v=L.get('prog_'+me);return v&&v.ph?v:null}catch(e){return null}},set(o){try{L.set('prog_'+me,o)}catch(e){}},clear(){try{L.set('prog_'+me,null)}catch(e){}}};
 Gm.celReset=function(){if(Gm.achReset)Gm.achReset();if(Gm.cel&&Gm.cel.dispose)Gm.cel.dispose();Gm.cel=null;$('celTxt').style.display=$('celBtn').style.display='none';const c=document.querySelector('.ctrl');if(c)c.style.display='';if(Gm.q3&&Gm.q3.hide)Gm.q3.hide()};
 Gm.win=function(){
   if(Gm.cel)return;
-  if(me==='Gianeen'&&Gm.q3&&Gm.q3.ceremony){try{if(Gm.q3.ceremony())return}catch(e){console.error(e)}}
-  else if(running&&cur&&cur.prize&&Gm.mkCel){try{IN.x=IN.y=0;IN.btn=false;const c=document.querySelector('.ctrl');if(c)c.style.display='none';Gm.cel=Gm.mkCel(cur.prize());return}catch(e){console.error(e);Gm.cel=null}}
+  if(me==='Gianeen'&&Gm.q3&&Gm.q3.ceremony){try{if(Gm.q3.ceremony()){Gm.prog.set({ph:'gift'});return}}catch(e){console.error(e)}}
+  else if(running&&cur&&cur.prize&&Gm.mkCel){try{IN.x=IN.y=0;IN.btn=false;const c=document.querySelector('.ctrl');if(c)c.style.display='none';Gm.cel=Gm.mkCel(cur.prize());Gm.prog.set({ph:'gift'});return}catch(e){console.error(e);Gm.cel=null}}
   running=false;reveal()};
-Gm.finish=function(){window.Net&&Net.done&&Net.done();L.set('opened_'+me,true);$('tada').textContent='TA-DA!';running=false;Gm.celReset();renderCard();show('s-card');confetti()};
+Gm.finish=function(){Gm.prog.clear();window.Net&&Net.done&&Net.done();L.set('opened_'+me,true);$('tada').textContent='TA-DA!';running=false;Gm.celReset();renderCard();show('s-card');confetti()};
 Gm.stop=()=>{running=false};
 
 // ---------- PATRICK: conduct the band ----------
@@ -136,7 +140,7 @@ Gm.G.Gianeen={dom:true,start(){
   const RX=['Take two dances and call me after the reception.','One slice of cake, no sharing.','Rest, fluids, and zero group texts.','Charge phone, stay off social media.','Flats for the after party.','Wear matching shoes. Doctor is judging.','Dance it off. Repeat nightly.','Replace snacks. Share the new ones.','Prescribed: brunch with the girls.'];
   const el=$('quizBody');let i=0,mistakes=0;
   function render(step){
-    const p=C[i];if(step==='dx'&&Gm.q3)Gm.q3.show(i,p.c+'  '+XTRA[i]);
+    const p=C[i];if(step==='dx'){if(i>0)Gm.prog.set({ph:'play',i,m:mistakes});if(Gm.q3)Gm.q3.show(i,p.c+'  '+XTRA[i])}
     el.innerHTML=`<div class="qprog">Patient ${i+1} of ${C.length}</div><div class="qcard"><h3>${p.n}</h3><p>${p.c}</p></div>
       <h3 style="margin:14px 0 8px">${step==='dx'?'What\'s the diagnosis?':'What\'s the treatment plan?'}</h3><div id="opts"></div><div id="qfb" class="note"></div>`;
     const opts=step==='dx'?p.dx:p.tx,ans=step==='dx'?p.dxA:p.txA;
@@ -149,6 +153,8 @@ Gm.G.Gianeen={dom:true,start(){
     if(window.Net&&Net.quiz)Net.quiz(opts,step==='dx'?'Diagnosis':'Treatment',p.n);Gm.quizAns=k=>{const q=document.querySelectorAll('.qopt')[k];if(q&&!q.disabled)q.click()};
   }
   function done(){el.innerHTML='<div style="margin-top:40px"></div><h2>Great work, Dr. Gianeen!</h2><p>All 9 bridesmaids treated.</p>';confetti();Gm.q3&&Gm.q3.good();setTimeout(()=>{Gm.win()},2200)}
+  {const pr=Gm.prog.get();if(pr&&pr.ph==='gift'){setTimeout(()=>Gm.win(),400);return}
+   if(pr&&pr.ph==='play'&&pr.i>0&&confirm('Welcome back! Continue with patient '+(pr.i+1)+' of '+C.length+'?\n\nOK = continue, Cancel = start over')){i=pr.i;mistakes=pr.m||0}else Gm.prog.clear()}
   render('dx');
 }};
 

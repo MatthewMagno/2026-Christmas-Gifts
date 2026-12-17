@@ -138,7 +138,7 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 
 <section class="screen" id="s-game"><div class="stage"><canvas id="g3" style="position:absolute;inset:0;width:100%;height:100%;display:none"></canvas><canvas id="gcv"></canvas>
  <button id="gskip">Skip game</button>
- <div id="gintro"><h1 id="gtitle"></h1><p id="gtext"></p><button class="btn" id="gstart">Let's go!</button></div></div>
+ <div id="gintro"><h1 id="gtitle"></h1><p id="gtext"></p><button class="btn" id="gstart">Let's go!</button><button class="btn ghost" id="gresume" style="display:none;margin-top:10px"></button></div></div>
  <div class="ctrl"><div id="joy"><div id="knob"></div></div><button id="act">FIRE</button></div></section>
 <div id="polaroid" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);align-items:center;justify-content:center"><div style="background:#fff;color:#333;padding:12px 12px 18px;border-radius:6px;transform:rotate(-3deg);width:78%;max-width:320px;text-align:center;font-weight:700"><img id="polImg" style="width:100%;display:block;border-radius:3px"><div style="margin-top:10px">Mirador Las Torres, Chile</div></div></div>
 <div id="flash" style="display:none;position:fixed;inset:0;background:#fff;z-index:45;pointer-events:none"></div>
@@ -207,10 +207,21 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
   </form>
 </section>
 
+<!-- 4b. review -->
+<section class="screen" id="s-review" style="justify-content:flex-start">
+  <h2>Ready to send?</h2><p style="opacity:.8;margin-top:0">Double-check your request before it goes to Matthew.</p>
+  <div class="note" id="revBody" style="width:100%;text-align:left"></div>
+  <div class="note" id="revErr" style="display:none;width:100%;background:rgba(231,76,60,.18)"></div>
+  <button class="btn" id="revSend">Yes, send it</button>
+  <a class="btn ghost" id="revMail" style="display:none;text-align:center;text-decoration:none">Email it instead</a>
+  <button class="btn ghost" id="revEdit">Edit my request</button>
+</section>
+
 <!-- 5. sent -->
 <section class="screen" id="s-sent">
   <div style="font-size:70px">📬</div><h1>You're all set!</h1>
   <p id="sentMsg">I've been notified! Matthew will reach out to book your flight.</p>
+  <div class="note" id="sentRcpt" style="width:100%;text-align:left"></div>
   <button class="btn" id="home">Back to my gift</button>
 </section>
 
@@ -250,8 +261,9 @@ function route(){
   show('s-mode');
 }
 function renderCard(){
-  const r=L.get('redeemed_'+me);
-  $('redeemedNote').textContent=r?'Last request sent: '+new Date(r).toLocaleDateString()+' — Matthew will be in touch!':'';
+  const r=L.get('redeemed_'+me),pn=L.get('pending_'+me);
+  const rc=r&&typeof r==='object'?r:(r?{t:r}:null);
+  $('redeemedNote').textContent=pn?'Your request is saved and will send automatically as soon as you are online.':rc?'Request sent '+new Date(rc.t).toLocaleDateString()+(rc.dest?' ('+rc.dest+')':'')+(rc.id?' · ID '+rc.id:'')+'. Matthew will be in touch!':'';
   $('install').style.display=(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'none':'block';
 }
 
@@ -349,33 +361,55 @@ $('replay').onclick=()=>{Net.tv?Gm.start(me):show('s-mode')};
 $('back').onclick=()=>show('s-card');
 $('home').onclick=()=>{renderCard();show('s-card')};
 
-$('f').onsubmit=async e=>{
+function rcpt(sum){return sum.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="opacity:.7">${r[0]}</span><b style="text-align:right">${r[1]}</b></div>`).join('')}
+async function postReq(data){
+  for(let k=0;k<3;k++){
+    try{
+      if(!NOTIFY_EMAIL)throw new Error('no email configured');
+      const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
+      const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(NOTIFY_EMAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data),signal:ac.signal});
+      clearTimeout(to);if(r.ok)return true;
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,900*(k+1)));
+  }
+  return false;
+}
+function mailFallback(req){const body=Object.entries(req.data).filter(([k])=>k[0]!=='_').map(([k,v])=>k+': '+v).join('\n');return 'mailto:'+NOTIFY_EMAIL+'?subject='+encodeURIComponent('Flight request from '+me+' (ID '+req.id+')')+'&body='+encodeURIComponent(body)}
+function markSent(req){L.set('redeemed_'+me,{t:Date.now(),id:req.id,dest:req.dest,sum:req.sum});L.set('pending_'+me,null)}
+let curReq=null;
+$('f').onsubmit=e=>{
   e.preventDefault();
   const mode=document.querySelector('[name=mode]:checked').value;
   const when=mode==='specific'?`${$('d1').value||'?'} → ${$('d2').value||'?'}`:($('when').value||'(not given)');
+  if(!$('dest').value.trim())return alert('Where do you want to go? Type a city.');
   if(mode==='specific'&&(!$('d1').value||!$('d2').value))return alert('Pick both dates, or switch to Relative / flexible.');
   if(mode==='general'&&!$('when').value)return alert('Tap roughly when you want to go.');
   const air=[...document.querySelectorAll('[name=air]:checked')].map(b=>b.value).join(', ')||'n/a';
   const group=[...document.querySelectorAll('#group input:checked')].map(b=>b.value);
+  const id=Math.random().toString(36).slice(2,6).toUpperCase();
+  const dest=($('dest').value)+(cityKey?` (${cityKey})`:'');
   const data={
-    _subject:`✈️ ${me} wants to redeem their free flight!`,_template:'table',_captcha:'false',
-    Who:me,From:$('from').selectedOptions[0].textContent,
-    Destination:($('dest').value)+(cityKey?` (${cityKey})`:''),"Destination airports":air,
+    _subject:`✈️ ${me} wants to redeem their free flight! (ID ${id})`,_template:'table',_captcha:'false',
+    "Request ID":id,Who:me,From:$('from').selectedOptions[0].textContent,
+    Destination:dest,"Destination airports":air,
     "Date type":mode==='specific'?'Specific dates':'General timeframe',When:when,
     "Traveling with":group.length?group.join(', '):'Just them',Notes:'(none)'
   };
-  const btn=$('send');btn.disabled=true;btn.textContent='Sending…';
-  try{
-    if(!NOTIFY_EMAIL)throw new Error('no email configured');
-    const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(NOTIFY_EMAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
-    if(!r.ok)throw new Error('send failed');
-    L.set('redeemed_'+me,Date.now());
-    show('s-sent');confetti();
-  }catch(err){
-    alert("Hmm, that didn't go through. Check your connection and try again!");
-  }
-  btn.disabled=false;btn.textContent='Send';
+  const sum=[['From',data.From],['To',dest],['When',when],['Traveling with',data["Traveling with"]]];
+  curReq={id,data,dest,sum};
+  $('revBody').innerHTML=rcpt(sum);$('revErr').style.display='none';$('revMail').style.display='none';$('revSend').textContent='Yes, send it';$('revSend').disabled=false;
+  show('s-review');
 };
+$('revEdit').onclick=()=>show('s-form');
+$('revSend').onclick=async()=>{
+  if(!curReq)return;const btn=$('revSend');btn.disabled=true;btn.textContent='Sending…';$('revErr').style.display='none';
+  const ok=await postReq(curReq.data);
+  if(ok){markSent(curReq);$('sentRcpt').innerHTML=rcpt(curReq.sum)+`<div style="margin-top:8px;opacity:.7;font-size:13px">Request ID ${curReq.id}. Matthew has been notified.</div>`;show('s-sent');confetti()}
+  else{L.set('pending_'+me,curReq);$('revErr').style.display='block';$('revErr').textContent="That didn't go through. Your request is saved on this phone and will send automatically once you're back online. You can also email it directly.";$('revMail').href=mailFallback(curReq);$('revMail').style.display='block';btn.textContent='Try again'}
+  btn.disabled=false;
+};
+async function flushPending(){const pr=L.get('pending_'+me);if(!pr||!pr.data)return;if(await postReq(pr.data)){markSent(pr);if($('s-card').classList.contains('on'))renderCard()}}
+addEventListener('online',flushPending);setTimeout(flushPending,3000);
 
 Gm.init();Net.padInit();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
