@@ -111,6 +111,7 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:0;font-s
     <button class="btn" id="photos">📸 Open Family Photos</button></div>
   </div>
   <div class="dots"><i class="d on"></i><i class="d"></i></div><p class="hint" style="margin:6px 0 0">Swipe ◀ ▶ for your second gift</p>
+  <button class="btn ghost" id="replay">🔁 Open the pack again</button>
   <button class="btn ghost" id="install">📲 Save this to my phone</button>
   <p class="hint" id="redeemedNote"></p>
 </section>
@@ -270,6 +271,7 @@ function buildGroup(){
   if(COUPLES[me]){const l=document.createElement('div');l.className='note';l.style.width='100%';l.textContent=`💡 Want to redeem with ${COUPLES[me]}? Just tap their name.`;g.appendChild(l)}
 }
 $('redeem').onclick=()=>{buildGroup();show('s-form')};
+$('replay').onclick=()=>{$('hello').textContent='Hi '+me+'! Let\'s do it again 🎁';show('s-pack')};
 $('back').onclick=()=>show('s-card');
 $('home').onclick=()=>{renderCard();show('s-card')};
 
