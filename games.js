@@ -38,10 +38,10 @@ function loop(t){if(!running)return;const dt=Math.min(.05,(t-last)/1000);last=t;
 const GAMES={};Gm.G=GAMES;
 Gm.start=function(who){
   const g=GAMES[who];if(!g)return;
-  if(g.dom){show('s-quiz');g.start();return}
+  if(g.dom){show('s-quiz');if(window.Net)Net.onGame(null);g.start();return}
   cur=g();$('g3').style.display=cur.three?'block':'none';$('gintro').style.display='flex';$('gtitle').textContent=cur.title;$('gtext').textContent=cur.text;$('act').textContent=cur.btn;
   $('act').style.display=cur.btn?'flex':'none';IN.x=IN.y=0;IN.btn=false;running=false;show('s-game');resize();
-  cx.clearRect(0,0,cv.width,cv.height);
+  cx.clearRect(0,0,cv.width,cv.height);if(window.Net)Net.onGame(cur.btn);
 };
 Gm.win=function(){running=false;reveal()};
 Gm.stop=()=>{running=false};
@@ -342,6 +342,7 @@ Gm.G.Janine={dom:true,start(){
           setTimeout(()=>{if(step==='dx')render('tx');else if(++i<5)render('dx');else done()},step==='dx'?1900:2300)}
         else{mistakes++;b.classList.add('bad');b.disabled=true;beep(150,.2,'sawtooth');Gm.q3&&Gm.q3.bad();$('qfb').textContent='Not quite — think again, Doctor 🩺'}};
       $('opts').appendChild(b)});
+    if(window.Net&&Net.quiz)Net.quiz(opts,step==='dx'?'Diagnosis':'Treatment',p.n);Gm.quizAns=k=>{const q=document.querySelectorAll('.qopt')[k];if(q&&!q.disabled)q.click()};
   }
   function done(){el.innerHTML='<div style="font-size:70px;margin-top:40px">🩺</div><h2>Great work, Dr. Janine!</h2><p>All 5 patients treated.</p>';confetti();Gm.q3&&Gm.q3.good();setTimeout(()=>{Gm.q3&&Gm.q3.hide();Gm.win()},2200)}
   render('dx');
@@ -359,5 +360,5 @@ function reveal(){
   $('rvT').textContent=r.t;$('rvS').textContent=r.s;$('rvO').textContent=r.o;$('rvO').className='rvobj';$('rvGifts').style.display='none';$('rvBtn').style.display='none';$('rvHint').style.display='';
   $('rvO').onclick=()=>{$('rvO').classList.add('pop');$('rvHint').style.display='none';confetti();beep(523,.2,'triangle');setTimeout(()=>beep(784,.4,'triangle'),200);
     setTimeout(()=>{$('rvT').textContent='There are TWO gifts inside! 🎉';$('rvS').textContent='✈️ A free flight  •  📸 A family photo album';$('rvGifts').style.display='flex';$('rvBtn').style.display='block'},700)};
-  $('rvBtn').onclick=()=>{L.set('opened_'+me,true);$('tada').textContent='🎉 TA-DA! 🎉';renderCard();show('s-card');confetti()};
+  $('rvBtn').onclick=()=>{window.Net&&Net.done&&Net.done();L.set('opened_'+me,true);$('tada').textContent='🎉 TA-DA! 🎉';renderCard();show('s-card');confetti()};
 }

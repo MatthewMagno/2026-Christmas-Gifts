@@ -95,6 +95,17 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
 .rvobj.pop{animation:none;transform:scale(1.8) rotate(10deg);opacity:0}
 @keyframes wob{25%{transform:rotate(-8deg) scale(1.05)}75%{transform:rotate(8deg) scale(1.05)}}
 .gifts{display:none;gap:18px;font-size:80px;justify-content:center;margin:12px 0;animation:pop .8s cubic-bezier(.2,1.4,.4,1)}
+
+#s-pad{justify-content:space-between;padding:20px}#padCtl{width:100%;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:20px}
+#padJoy{width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.3);position:relative;touch-action:none;display:flex;align-items:center;justify-content:center}
+#padKnob{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.65);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#padAct{width:130px;height:130px;border-radius:50%;background:linear-gradient(135deg,#ff6b6b,#ee0979);border:0;font-size:52px;color:#fff;display:flex;align-items:center;justify-content:center;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#padAct.dn{transform:scale(.92);filter:brightness(1.2)}
+#padQuiz{width:100%;display:none;text-align:left}
+body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!important}body.tv #s-game .stage{height:100vh}body.tv #gskip{display:none}
+#tvCode{font-size:110px;letter-spacing:18px;font-weight:800;color:#ffd45c;margin:10px 0}
+#codeIn{text-align:center;font-size:34px;letter-spacing:10px;text-transform:uppercase;font-weight:700}
+.tvlink{margin-top:26px;font-size:13px;opacity:.55;background:none;border:0;color:#fff}
 </style>
 </head>
 <body>
@@ -107,6 +118,7 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
   <h1>Merry Christmas!</h1>
   <p>You've got a special gift from Matthew.<br><b>Who are you?</b></p>
   <div class="names" id="names"></div>
+  <button class="tvlink" id="tvLink">📺 Setting up the TV? Tap here</button>
 </section>
 
 
@@ -119,6 +131,15 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
 <canvas id="q3" style="display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:36vh;z-index:1"></canvas>
 <section class="screen" id="s-quiz"><div id="quizBody" style="width:100%"></div><p class="hint" style="font-size:11px">For fun — not real medical advice 😉</p></section>
 <section class="screen" id="s-reveal"><h1 id="rvT"></h1><p id="rvS"></p><div class="rvobj" id="rvO"></div><p class="hint" id="rvHint">👆 Tap it!</p><div class="gifts" id="rvGifts"><span>✈️</span><span>📸</span></div><button class="btn" id="rvBtn" style="display:none">Open my gifts</button></section>
+
+<section class="screen" id="s-mode"><div style="font-size:60px">🎮</div><h1>Ready to play?</h1><p>First you play a little game to unlock your gifts.</p>
+ <button class="btn" id="modePhone">📱 Play on my phone</button><button class="btn ghost" id="modeTV">📺 Play on the TV</button></section>
+<section class="screen" id="s-code"><div style="font-size:60px">📺</div><h2>Connect to the TV</h2><p>On the TV's web browser, go to this same site and add <b>?tv</b> to the end. Then type the 4-letter code shown on the TV.</p>
+ <input id="codeIn" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" style="user-select:text;-webkit-user-select:text"><p id="codeErr" class="hint" style="color:#ffb3b3"></p>
+ <button class="btn" id="codeGo">Connect</button><button class="btn ghost" id="codeBack">Back</button></section>
+<section class="screen" id="s-tv"><h1 style="font-size:44px">🎄 Magno Family Gift 🎁</h1><p style="font-size:22px">On your phone: open the site → pick your name → <b>Play on the TV</b> → type this code</p><div id="tvCode">----</div><p id="tvState" style="font-size:22px"></p></section>
+<section class="screen" id="s-pad"><p id="padMsg" style="font-size:18px;font-weight:700"></p><div id="padQuiz"></div>
+ <div id="padCtl"><div id="padJoy"><div id="padKnob"></div></div><button id="padAct">🔫</button></div><button class="btn" id="padReconnect" style="display:none">Reconnect</button></section>
 <!-- 2. pack -->
 <section class="screen" id="s-pack">
   <h2 id="hello"></h2>
@@ -187,6 +208,8 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
 
 <script src="airports.js"></script>
 <script src="three.min.js"></script>
+<script src="peerjs.min.js"></script>
+<script src="net.js"></script>
 <script src="games.js"></script>
 <script src="games3d.js"></script>
 <script>
@@ -209,7 +232,7 @@ $('switch').onclick=()=>{if(confirm('Switch to a different person?')){localStora
 function route(){
   if(!me)return show('s-who');
   if(L.get('opened_'+me)){$('tada').textContent='Hi '+me+'! 🎄';renderCard();return show('s-card')}
-  Gm.start(me);
+  show('s-mode');
 }
 function renderCard(){
   const r=L.get('redeemed_'+me);
@@ -307,7 +330,7 @@ function buildGroup(){
 }
 $('redeem').onclick=()=>{buildGroup();show('s-form')};
 document.addEventListener('dragstart',e=>e.preventDefault());
-$('replay').onclick=()=>Gm.start(me);
+$('replay').onclick=()=>{Net.tv?Gm.start(me):show('s-mode')};
 $('back').onclick=()=>show('s-card');
 $('home').onclick=()=>{renderCard();show('s-card')};
 
@@ -339,9 +362,9 @@ $('f').onsubmit=async e=>{
   btn.disabled=false;btn.textContent='Send';
 };
 
-Gm.init();
+Gm.init();Net.padInit();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-route();
+if(Net.tv)Net.tvStart();else route();
 </script>
 </body>
 </html>
