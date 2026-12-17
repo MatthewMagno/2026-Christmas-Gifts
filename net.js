@@ -17,7 +17,7 @@ Net.tvStart=function(){
     p.on('connection',c=>{
       if(Net.conn&&Net.conn.open){try{Net.conn.close()}catch(e){}}
       Net.conn=c;
-      c.on('open',()=>{$('tvState').textContent='📱 Phone connected! Pick your name on your phone.'});
+      c.on('open',()=>{$('tvState').textContent='Phone connected! Pick your name on your phone.'});
       c.on('data',onTV);
       c.on('close',()=>{Gm.stop();Gm.IN.x=Gm.IN.y=0;Gm.IN.btn=false;show('s-tv');$('tvState').textContent='Phone disconnected. Waiting for a phone…'});
     });
@@ -57,11 +57,11 @@ Net.reselect=()=>send({t:'who',name:me});
 function startSending(){clearInterval(timer);timer=setInterval(()=>{const s=joyState.x.toFixed(2)+joyState.y.toFixed(2)+joyState.b;if(s!==last){last=s;send({t:'in',x:+joyState.x.toFixed(2),y:+joyState.y.toFixed(2),b:joyState.b})}},33)}
 function onPhone(d){
   if(!d)return;
-  if(d.t==='game'){show('s-pad');$('padMsg').textContent='Playing on the TV — look up! 📺';
+  if(d.t==='game'){show('s-pad');$('padMsg').textContent='Playing on the TV. Look up!';
     if(d.quiz){$('padCtl').style.display='none';const q=$('padQuiz');q.style.display='block';q.innerHTML='<h3>'+d.name+' — '+d.step+'</h3>';
       d.opts.forEach((o,k)=>{const b=document.createElement('button');b.className='btn ghost qopt';b.textContent=o;b.onclick=()=>{send({t:'ans',k:k})};q.appendChild(b)})}
-    else{$('padQuiz').style.display='none';$('padCtl').style.display='flex';$('padAct').style.display=d.btn?'flex':'none';$('padAct').textContent=d.btn||'👆';}}
-  else if(d.t==='done'){clearInterval(timer);L.set('opened_'+me,true);$('tada').textContent='🎉 TA-DA! 🎉';renderCard();show('s-card');confetti()}
+    else{$('padQuiz').style.display='none';$('padCtl').style.display='flex';$('padAct').style.display=d.btn?'flex':'none';$('padAct').textContent=d.btn||'TAP';}}
+  else if(d.t==='done'){clearInterval(timer);L.set('opened_'+me,true);$('tada').textContent='TA-DA!';renderCard();show('s-card');confetti()}
 }
 Net.padInit=function(){
   const joy=$('padJoy'),knob=$('padKnob');let id=null;

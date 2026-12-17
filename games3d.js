@@ -1,4 +1,5 @@
 // ===== True-3D versions (Three.js) of Tim, Dad, Mom, Patrick + Gianeen's clinic. Falls back to the flat games if WebGL is unavailable. =====
+function heart(c,x,y,s,col){c.fillStyle=col;c.beginPath();c.moveTo(x,y+s*.3);c.bezierCurveTo(x,y-s*.2,x-s,y-s*.2,x-s,y+s*.35);c.bezierCurveTo(x-s,y+s*.8,x,y+s*1.0,x,y+s*1.25);c.bezierCurveTo(x,y+s*1.0,x+s,y+s*.8,x+s,y+s*.35);c.bezierCurveTo(x+s,y-s*.2,x,y-s*.2,x,y+s*.3);c.fill()}
 (function(){
 if(typeof THREE==='undefined'||typeof Gfx==='undefined')return;
 try{const t=document.createElement('canvas');if(!(t.getContext('webgl2')||t.getContext('webgl')))return}catch(e){return}
@@ -38,7 +39,7 @@ G.Tim=function(){
     for(let i=0;i<6;i++){const u=Cy(tr,.9,.7,2,0xf1bd9a,-14+i*5.6,31.5,3.2,{seg:12});u.material=sm}
     tr.position.set(0,0,z);tr.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true}});return tr}
   return{three:true,
-  title:'Road to Petra 🏜️',btn:'🔫',text:'You\'re driving through the Jordanian desert to Petra, Jordan! Steer with the joystick. Hold 🔫 to shoot the bandits. Beat the boss at the Treasury!',
+  title:'Road to Petra',btn:'FIRE',text:'You\'re driving through the Jordanian desert to Petra, Jordan! Steer with the joystick. Hold FIRE to shoot the bandits. Beat the boss at the Treasury!',
   init(){
     sc=scene([[0,'#5aa0e0'],[.55,'#f7c58a'],[.8,'#f9d9a8'],[1,'#fbe3bd']],0xf6d8aa,70,300,0xfff0d0,2.3);cam=new T.PerspectiveCamera(64,1,.1,600);this.cam=cam;
     const hf=(x,z)=>{const d=Math.abs(x),k=F.smooth(ROAD+3,ROAD+30,d);return k*(F.fbm(x*.025,z*.025)*20+F.fbm(x*.09,z*.09)*3)-.02};
@@ -94,8 +95,8 @@ G.Tim=function(){
   render(){const cx=px*(ROAD-1.4);cam.position.set(cx*.65+(shake?(Math.random()-.5)*1.4*shake:0),4.8+(shake?(Math.random()-.5)*1.2*shake:0),zc+10);cam.lookAt(cx*.45,1.7,zc-16);renderer().render(sc,cam)},
   draw(c){
     if(this.fl>0){c.fillStyle=`rgba(255,0,0,${this.fl})`;c.fillRect(0,0,LW,LH)}
-    for(let i=0;i<5;i++)emo(c,i<hp?'❤️':'🖤',24+i*26,24,22);
-    c.fillStyle='#0008';rr(c,200,14,130,14,7);c.fill();c.fillStyle='#ffd45c';rr(c,200,14,Math.max(8,130*(this.p||0)),14,7);c.fill();emo(c,'🏛️',334,21,20);
+    for(let i=0;i<5;i++)heart(c,24+i*24,12,9,i<hp?'#ff4d6d':'#3a3a48');
+    c.fillStyle='#0008';rr(c,200,14,130,14,7);c.fill();c.fillStyle='#ffd45c';rr(c,200,14,Math.max(8,130*(this.p||0)),14,7);c.fill();txt(c,'PETRA',266,40,11);
     if(boss){c.fillStyle='#000a';c.fillRect(70,48,220,12);c.fillStyle='#e33';c.fillRect(72,50,216*boss.hp/30,8);txt(c,'BOSS',180,74,14)}
     if(mt>0&&msg)txt(c,msg,LW/2,110,17)}
   }};
@@ -130,7 +131,7 @@ G.Dad=function(){
   let cupM;
   function load(i){hi=i;const h=H[i];ball={x:h.tee[0],y:h.tee[1]};lastP={...ball};v={x:0,y:0};aim=Math.atan2(h.cup[1]-h.tee[1],h.cup[0]-h.tee[0]);pow=0;pd=1;charging=false;strokes=0;state='aim';st=0;build(i);camP=null}
   return{three:true,
-  title:'Three Holes ⛳',btn:'🏌️',text:'Tilt the joystick left/right to aim. HOLD 🏌️ to charge your swing and let go to hit. Hit it hard to fly over water, sand and trees! Sink the ball in all 3 holes.',
+  title:'Three Holes',btn:'SWING',text:'Tilt the joystick left/right to aim. HOLD SWING to charge your swing and let go to hit. Hit it hard to fly over water, sand and trees! Sink the ball in all 3 holes.',
   init(){sc=scene([[0,'#4a90e2'],[.6,'#a8d4f5'],[1,'#e8f4ff']],0xcfe6f5,45,190,0xfff6e0,2.2);cam=new T.PerspectiveCamera(58,1,.1,400);this.cam=cam;
     sc.add(F.sprite(F.glowTex('rgba(255,245,200,.9)'),120,-60,70,-140,.9));
     for(let i=0;i<9;i++)F.cloud(sc,-120+i*32,55+Math.random()*14,-130,6+Math.random()*4);
@@ -149,7 +150,7 @@ G.Dad=function(){
       for(let s=0;s<steps;s++){const air=Math.hypot(v.x,v.y)>300;ball.x+=v.x*d;ball.y+=v.y*d;let f=1.2;if(!air&&h.sand.some(b=>out(ball.x,ball.y,0,b)))f=4.8;v.x*=Math.exp(-f*d);v.y*=Math.exp(-f*d);
         if(ball.x<10){ball.x=10;v.x=Math.abs(v.x)*.6}if(ball.x>LW-10){ball.x=LW-10;v.x=-Math.abs(v.x)*.6}if(ball.y<10){ball.y=10;v.y=Math.abs(v.y)*.6}if(ball.y>LH-10){ball.y=LH-10;v.y=-Math.abs(v.y)*.6}
         if(!air)for(const [tx,ty,r] of h.trees){const dx=ball.x-tx,dy=ball.y-ty,m=Math.hypot(dx,dy);if(m<r+5){const nx=dx/m,ny=dy/m,dp=v.x*nx+v.y*ny;if(dp<0){v.x-=1.7*dp*nx;v.y-=1.7*dp*ny}ball.x=tx+nx*(r+6);ball.y=ty+ny*(r+6);beep(150,.05,'square',.06)}}
-        if(!air&&h.water.some(b=>out(ball.x,ball.y,-4,b))){msg='💦 Splash! +1 stroke';mt=1.6;strokes++;parts.push(...spark(sc,W(ball.x,ball.y).setY(.5),0x9fd8ff,18,7));ball={...lastP};v={x:0,y:0};state='aim';beep(100,.3,'sine',.1);break}
+        if(!air&&h.water.some(b=>out(ball.x,ball.y,-4,b))){msg='Splash! +1 stroke';mt=1.6;strokes++;parts.push(...spark(sc,W(ball.x,ball.y).setY(.5),0x9fd8ff,18,7));ball={...lastP};v={x:0,y:0};state='aim';beep(100,.3,'sine',.1);break}
         const dc=Math.hypot(ball.x-h.cup[0],ball.y-h.cup[1]),sp=Math.hypot(v.x,v.y);
         if(dc<14&&sp<330){ball.x=h.cup[0];ball.y=h.cup[1];v={x:0,y:0};state='sunk';st=0;tot+=strokes;beep(660,.3,'triangle',.12);setTimeout(()=>beep(880,.4,'triangle',.12),200);parts.push(...spark(sc,W(ball.x,ball.y).setY(1),0xffe066,24,9));break}}
       if(state==='roll'&&Math.hypot(v.x,v.y)<10){v={x:0,y:0};state='aim';pow=0;pd=1}
@@ -172,7 +173,7 @@ G.Dad=function(){
     if(this.state==='aim'){c.fillStyle='#0008';rr(c,16,LH-34,120,14,7);c.fill();c.fillStyle=pow>.8?'#e33':pow>.5?'#fc3':'#6e6';rr(c,16,LH-34,Math.max(10,120*pow),14,7);c.fill();txt(c,'POWER',76,LH-48,11)}
     if(this.mt>0)txt(c,this.msg,LW/2,60,18);
     if(this.state==='sunk')txt(c,this.sunkMsg,LW/2,LH/2,30,'#ffd45c');
-    if(this.state==='fin'){txt(c,'CHAMPION! 🏌️',LW/2,200,34,'#ffd45c');txt(c,'Total strokes: '+this.tot,LW/2,245,20)}}
+    if(this.state==='fin'){txt(c,'CHAMPION!',LW/2,200,34,'#ffd45c');txt(c,'Total strokes: '+this.tot,LW/2,245,20)}}
   }};
 
 // ======================== PATRICK — conduct the band (3D hall; lane/HUD stays 2D) ========================
@@ -222,7 +223,7 @@ G.Mom=function(){
     Cap(g,.08,.2,0xe9d6b8,0,2.8,1.4);[[-.3,-.7],[.3,-.7],[-.3,.7],[.3,.7]].forEach(([a,bb])=>Cap(g,.07,.85,0x8a5d30,a,.55,bb));B(g,.2,.12,.5,0xe9d6b8,0,1.6,-1.2,{r:.05});return shade(g)}
   function sky(){return [[0,'#4f9be0'],[.6,'#a9d4f5'],[1,'#e8f3ff']]}
   return{three:true,
-  title:'Patagonia Adventure 🏔️',btn:'⤴️',text:'Walk to the driver\'s seat, drive the bus to Torres del Paine, then hike up to Mirador Las Torres! Joystick to move, ⤴️ to jump. Trampolines help you with the steep parts!',
+  title:'Patagonia Adventure',btn:'JUMP',text:'Walk to the driver\'s seat, drive the bus to Torres del Paine, then hike up to Mirador Las Torres! Joystick to move, JUMP to jump. Trampolines help you with the steep parts!',
   init(){sc=scene(sky(),0xcfe4f5,45,260,0xfff2dc,2.1);cam=new T.PerspectiveCamera(60,1,.1,700);this.cam=cam;ph='walk';t=0;msg='';mt=0;inv=0;bump=0;photoDone=false;$('polaroid').style.display='none';
     // ---- bus interior
     intObj=new T.Group();sc.background=F.skyTex([[0,'#1a2338'],[1,'#2b3a55']]);sc.fog=new T.Fog(0x1a2338,30,60);
@@ -275,7 +276,7 @@ G.Mom=function(){
   update(dt,IN){
     t+=dt;mt-=dt;inv=Math.max(0,inv-dt);bump=Math.max(0,bump-dt);
     if(ph==='walk'){x=clamp(x+IN.x*3.2*dt,-11,11.2);z=clamp(z+IN.y*2*dt,-.7,.7);hero.position.set(x,0,z);const mv=Math.abs(IN.x)>.1;hero.userData.legs.forEach((l,i)=>l.rotation.x=mv?Math.sin(t*9+i*3.14)*.6:0);hero.userData.arms.forEach((a,i)=>a.rotation.x=mv?-Math.sin(t*9+i*3.14)*.5:0);hero.rotation.y=IN.x<-.2?-Math.PI/2:Math.PI/2;
-      if(x>=11){this.startDrive();ph='drive';msg='Buckle up! 🚌';mt=1.6;beep(440,.2,'triangle')}}
+      if(x>=11){this.startDrive();ph='drive';msg='Buckle up!';mt=1.6;beep(440,.2,'triangle')}}
     else if(ph==='drive'){bx=clamp(bx+IN.x*8*dt,-3.6,3.6);cz-=24*dt;spawn-=dt;
       if(spawn<=0){let g;if(Math.random()<.5)g=guanaco();else{g=new T.Group();const r=F.rock(1.2,0x7a756c,spawn*9);r.position.y=.8;g.add(r)}g.position.set((Math.random()*2-1)*3.6,0,cz-130);g.userData.hit=0;sc.add(g);obs.push(g);spawn=.8+Math.random()*.7}
       for(const o of obs){if(!o.userData.hit&&o.position.z>cz-4&&o.position.z<cz+4&&Math.abs(o.position.x-bx)<2.4){o.userData.hit=1;bump=.5;cz+=9;beep(110,.2,'sawtooth',.12)}}
@@ -288,7 +289,7 @@ G.Mom=function(){
         if(x>s.x0-.2&&x<s.x1+.2){if(py>=s.top-.05&&y<=s.top&&vy<=0){y=s.top;const tr=s.tramp&&x>s.x1-1.7;if(tr){vy=16.5;beep(300,.25,'sine',.12);setTimeout(()=>beep(600,.2,'sine',.1),120);lastCk=i}else{vy=0;onG=true;lastCk=Math.max(lastCk,i)}}
           else if(y<s.top-.2&&y>s.top-4){if(px0<=s.x0-.2)x=s.x0-.21;else if(px0>=s.x1+.2)x=s.x1+.21}}}
       if(IN.press&&onG){vy=12;beep(500,.1,'square',.06)}
-      for(const s of secs)for(const r of s.rocks){if(inv<=0&&Math.abs(x-r)<.55&&y<s.top+.9&&y>=s.top-.3){inv=1;x-=1.4;vy=6;msg='Oof! A rock 🪨';mt=1;beep(120,.2,'sawtooth',.1)}}
+      for(const s of secs)for(const r of s.rocks){if(inv<=0&&Math.abs(x-r)<.55&&y<s.top+.9&&y>=s.top-.3){inv=1;x-=1.4;vy=6;msg='Oof! A rock.';mt=1;beep(120,.2,'sawtooth',.1)}}
       if(y<secs[lastCk].top-7){const s=secs[lastCk];x=s.x0+1;y=s.top;vy=0;msg='Back on the trail!';mt=1.2}
       hero.position.set(x,y,0);const mv=onG&&Math.abs(IN.x)>.1;hero.userData.legs.forEach((l,i)=>l.rotation.x=mv?Math.sin(t*12+i*3.14)*.8:(!onG?(i?-.5:.5):0));hero.userData.arms.forEach((a,i)=>a.rotation.x=mv?-Math.sin(t*12+i*3.14)*.7:(!onG?-.8:0));hero.visible=!(inv>0&&Math.floor(t*20)%2);
       this.prog=clamp(x/(secs[SECN-1].x1-1.4),0,1);follow(sc,new T.Vector3(x,y,0));
@@ -308,7 +309,7 @@ G.Mom=function(){
   draw(c){
     if(ph==='walk')txt(c,'Walk to the driver\'s seat →',LW/2,70,18);
     if(ph==='drive'){c.fillStyle='#0008';rr(c,20,14,320,16,8);c.fill();c.fillStyle='#ffd45c';rr(c,20,14,Math.max(10,320*clamp(-cz/700,0,1)),16,8);c.fill();txt(c,'Torres del Paine →',LW/2,48,14)}
-    if(ph==='hike'){txt(c,'Trampolines help you climb! ⤴️ jumps rocks',LW/2,20,13);c.fillStyle='#0008';rr(c,20,40,320,10,5);c.fill();c.fillStyle='#ffd45c';rr(c,20,40,Math.max(8,320*(this.prog||0)),10,5);c.fill()}
+    if(ph==='hike'){txt(c,'Trampolines help you climb. JUMP clears rocks.',LW/2,20,13);c.fillStyle='#0008';rr(c,20,40,320,10,5);c.fill();c.fillStyle='#ffd45c';rr(c,20,40,Math.max(8,320*(this.prog||0)),10,5);c.fill()}
     if(ph==='photo'&&t<3)txt(c,String(3-Math.floor(t)),LW/2,LH/2,110,'#fff');
     if(mt>0&&msg)txt(c,msg,LW/2,100,18)}
   }};
