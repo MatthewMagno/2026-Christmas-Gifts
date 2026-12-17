@@ -52,6 +52,10 @@ h1{font-size:28px;margin:0 0 6px} h2{margin:0 0 10px} p{opacity:.85;line-height:
  repeating-linear-gradient(115deg,#ff5e9e 0,#ffd45c 14%,#5effb0 28%,#5ec8ff 42%,#c15eff 56%,#ff5e9e 70%);background-size:100% 100%,300% 300%;background-position:0 0,var(--mx) var(--my)}
 .cardwrap{perspective:900px;touch-action:none}
 .shine{background-image:linear-gradient(145deg,#fff7d1,#ffd45c 45%,#ff9d3c)}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100vw;max-width:480px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;padding:6px 20px 0}
+.card.photo{background:linear-gradient(145deg,#e6f7ff,#7fd0ff 45%,#5b7cff)}
+.dots{display:flex;gap:8px;margin-top:12px}.d{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.35)}.d.on{background:#ffd45c}
 .sparkle{position:fixed;font-size:18px;pointer-events:none;animation:fl 3s linear forwards;z-index:5}
 @keyframes fl{to{transform:translateY(-110vh) rotate(180deg);opacity:0}}
 @keyframes sh{from{background-position:150% 0}to{background-position:-50% 0}}
@@ -99,8 +103,14 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:0;font-s
 <!-- 3. reveal / home -->
 <section class="screen" id="s-card">
   <p id="tada" style="font-size:20px;font-weight:700;margin:0 0 14px">🎉 TA-DA! 🎉</p>
-  <div class="cardwrap" id="cw"><div class="card shine tilt" id="cd"><div class="big">✈️</div><h2>FREE FLIGHT<br>ANYWHERE<br>YOU WANT</h2><div class="sub">Round trip from Houston • Anywhere in the U.S.</div><div class="sub" style="margin-top:10px">From: Matthew 🎄</div><div class="holo"></div></div></div>
-  <button class="btn" id="redeem">✈️ Redeem it now</button>
+  <div class="deck" id="deck">
+    <div class="slide"><div class="cardwrap" id="cw"><div class="card shine tilt" id="cd"><div class="big">✈️</div><h2>FREE FLIGHT<br>ANYWHERE<br>YOU WANT</h2><div class="sub">Round trip from Houston • Anywhere in the U.S.</div><div class="sub" style="margin-top:10px">From: Matthew 🎄</div><div class="holo"></div></div></div>
+  
+  <button class="btn" id="redeem">✈️ Redeem it now</button></div>
+    <div class="slide"><div class="cardwrap" id="cw2"><div class="card shine tilt photo" id="cd2"><div class="big">📸</div><h2>FAMILY<br>PHOTO<br>ALBUM</h2><div class="sub">Every Magno memory in one app</div><div class="sub" style="margin-top:10px">From: Matthew 🎄</div><div class="holo"></div></div></div>
+    <button class="btn" id="photos">📸 Open Family Photos</button></div>
+  </div>
+  <div class="dots"><i class="d on"></i><i class="d"></i></div><p class="hint" style="margin:6px 0 0">Swipe ◀ ▶ for your second gift</p>
   <button class="btn ghost" id="install">📲 Save this to my phone</button>
   <p class="hint" id="redeemedNote"></p>
 </section>
@@ -150,6 +160,8 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:0;font-s
 // ======= SETTINGS =======
 // Redemption emails go here (via FormSubmit.co — first submission sends a one-time confirmation link to this address).
 const NOTIFY_EMAIL = "YOUR_EMAIL_HERE";
+// TestFlight (or any) link for the Family Photos app:
+const PHOTOS_URL = "";
 const FAMILY = ["Tim","Janine","Patrick","Dad","Mom"];
 const COUPLES = {Janine:"Patrick", Patrick:"Janine", Dad:"Mom", Mom:"Dad"};
 // ========================
@@ -197,7 +209,9 @@ function tilt(el,host){
   host.addEventListener('pointerup',reset);host.addEventListener('pointerleave',reset);
   addEventListener('deviceorientation',e=>{if(e.gamma==null||!el.offsetParent)return;set(.5+Math.max(-30,Math.min(30,e.gamma))/60,.5+Math.max(-30,Math.min(30,(e.beta||0)-40))/60)});
 }
-tilt($('cd'),$('cw'));tilt($('pw'));
+tilt($('cd'),$('cw'));tilt($('cd2'),$('cw2'));
+$('photos').onclick=()=>{PHOTOS_URL?location.href=PHOTOS_URL:alert('Family Photos is coming soon!')};
+$('deck').addEventListener('scroll',e=>{const i=Math.round(e.target.scrollLeft/e.target.clientWidth);document.querySelectorAll('.d').forEach((d,j)=>d.classList.toggle('on',i===j))});tilt($('pw'));
 // floating sparkles
 setInterval(()=>{if(!document.querySelector('#s-pack.on,#s-card.on'))return;const s=document.createElement('div');s.className='sparkle';s.textContent=['✨','⭐','❄️'][Math.random()*3|0];s.style.left=Math.random()*100+'vw';s.style.top='100vh';document.body.appendChild(s);setTimeout(()=>s.remove(),3000)},500);
 
