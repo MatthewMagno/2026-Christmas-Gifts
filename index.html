@@ -159,7 +159,7 @@ input,select,textarea{width:100%;padding:13px;border-radius:12px;border:0;font-s
 <script>
 // ======= SETTINGS =======
 // Redemption emails go here (via FormSubmit.co — first submission sends a one-time confirmation link to this address).
-const NOTIFY_EMAIL = "YOUR_EMAIL_HERE";
+const NOTIFY_EMAIL = "matthewbmagno@gmail.com";
 // TestFlight (or any) link for the Family Photos app:
 const PHOTOS_URL = "";
 const FAMILY = ["Tim","Janine","Patrick","Dad","Mom"];
@@ -289,7 +289,7 @@ $('f').onsubmit=async e=>{
   };
   const btn=$('send');btn.disabled=true;btn.textContent='Sending…';
   try{
-    if(NOTIFY_EMAIL==='YOUR_EMAIL_HERE')throw new Error('no email configured');
+    if(!NOTIFY_EMAIL)throw new Error('no email configured');
     const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(NOTIFY_EMAIL),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
     if(!r.ok)throw new Error('send failed');
     L.set('redeemed_'+me,Date.now());$('sentMsg').textContent='Matthew got your request and will get back to you to book it.';
@@ -297,7 +297,7 @@ $('f').onsubmit=async e=>{
   }catch(err){
     // fallback: open the email app with the details pre-filled
     const body=Object.entries(data).filter(([k])=>k[0]!=='_').map(([k,v])=>k+': '+v).join('\n');
-    location.href=`mailto:${NOTIFY_EMAIL==='YOUR_EMAIL_HERE'?'':NOTIFY_EMAIL}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}`;
+    location.href=`mailto:${!NOTIFY_EMAIL?'':NOTIFY_EMAIL}?subject=${encodeURIComponent(data._subject)}&body=${encodeURIComponent(body)}`;
   }
   btn.disabled=false;btn.textContent='Send request to Matthew';
 };
