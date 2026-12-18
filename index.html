@@ -83,7 +83,13 @@ input,select,textarea{-webkit-user-select:text;user-select:text;width:100%;paddi
 #knob{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 3px 10px rgba(0,0,0,.4)}
 #act{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,#ff6b6b,#ee0979);border:0;font-size:38px;color:#fff;align-items:center;justify-content:center;display:flex;touch-action:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #act.dn{transform:scale(.92);filter:brightness(1.2)}
-#gintro{position:absolute;inset:0;background:rgba(5,10,30,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;z-index:5}
+#gintro{position:absolute;inset:0;background:linear-gradient(to top,rgba(4,8,26,.92) 0%,rgba(4,8,26,.55) 38%,rgba(4,8,26,.05) 62%,rgba(4,8,26,.28) 100%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:22px 22px calc(26px + env(safe-area-inset-bottom));text-align:center;z-index:5;cursor:pointer}
+#gtitle{position:absolute;top:13%;left:0;right:0;margin:0;font-size:40px;line-height:1.05;font-weight:900;letter-spacing:.5px;color:#ffd45c;-webkit-text-stroke:2px #7a3a00;text-shadow:0 4px 0 #7a3a00,0 10px 30px rgba(0,0,0,.6);padding:0 18px;animation:gtfloat 3s ease-in-out infinite,cpop .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gtfloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+#gbox{width:100%;max-width:420px}
+#gtext{margin:0 0 12px;font-size:19px;line-height:1.4;font-weight:700;color:#fff;background:rgba(10,16,40,.62);border:1.5px solid rgba(255,255,255,.28);border-radius:18px;padding:16px 18px;text-shadow:0 2px 6px rgba(0,0,0,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);min-height:64px;display:flex;align-items:center;justify-content:center}
+#gdots{display:flex;gap:7px;justify-content:center;margin-bottom:12px}#gdots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.35)}#gdots i.on{background:#ffd45c;transform:scale(1.25)}
+body.tv #gtitle{font-size:56px}body.tv #gtext{font-size:26px}
 #gskip{position:absolute;top:calc(8px + env(safe-area-inset-top));left:12px;font-size:12px;opacity:.5;background:none;border:0;color:#fff;z-index:6}
 #s-quiz{justify-content:flex-start}
 #s-quiz.q3on{padding-top:calc(44vh + 6px);position:relative;z-index:2}
@@ -138,7 +144,7 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 
 <section class="screen" id="s-game"><div class="stage"><canvas id="g3" style="position:absolute;inset:0;width:100%;height:100%;display:none"></canvas><canvas id="gcv"></canvas>
  <button id="gskip">Skip game</button>
- <div id="gintro"><h1 id="gtitle"></h1><p id="gtext"></p><button class="btn" id="gstart">Let's go!</button><button class="btn ghost" id="gresume" style="display:none;margin-top:10px"></button></div></div>
+ <div id="gintro"><h1 id="gtitle"></h1><div id="gbox"><p id="gtext"></p><div id="gdots"></div><button class="btn" id="gstart">Let's go!</button><button class="btn ghost" id="gresume" style="display:none;margin-top:10px"></button></div></div></div>
  <div class="ctrl"><div id="joy"><div id="knob"></div></div><button id="act">FIRE</button></div></section>
 <div id="polaroid" style="display:none;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);align-items:center;justify-content:center"><div style="background:#fff;color:#333;padding:12px 12px 18px;border-radius:6px;transform:rotate(-3deg);width:78%;max-width:320px;text-align:center;font-weight:700"><img id="polImg" style="width:100%;display:block;border-radius:3px"><div style="margin-top:10px">Mirador Las Torres, Chile</div></div></div>
 <div id="flash" style="display:none;position:fixed;inset:0;background:#fff;z-index:45;pointer-events:none"></div>

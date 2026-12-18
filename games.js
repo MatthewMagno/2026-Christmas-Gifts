@@ -26,31 +26,39 @@ Gm.init=function(){
   const au=()=>{IN.btn=false;ab.classList.remove('dn')};ab.addEventListener('pointerup',au);ab.addEventListener('pointercancel',au);
   addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key===' '||e.key==='z'){if(!IN.btn)IN.press=true;IN.btn=true}kb()});
   addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0;if(e.key===' '||e.key==='z')IN.btn=false;kb()});
-  const startRun=()=>{$('gintro').style.display='none';cur.init();if(cur.three&&cur.resize)cur.resize();running=true;last=performance.now();requestAnimationFrame(loop)};
-  $('gstart').onclick=()=>{Gm.resume=null;Gm.prog.clear();startRun()};
-  $('gresume').onclick=()=>{const pr=Gm.prog.get();Gm.resume=pr;startRun();if(pr&&pr.ph==='gift')Gm.win()};
-  $('gskip').onclick=()=>{if(confirm('Skip the game and go straight to your gift?')){if(!running&&cur&&cur.prize&&$('gintro').style.display!=='none'){$('gintro').style.display='none';cur.init();if(cur.three&&cur.resize)cur.resize();running=true;last=performance.now();requestAnimationFrame(loop)}Gm.win()}};
+  const ZERO={x:0,y:0,btn:false,press:false};
+  const showCtl=on=>{const c=document.querySelector('.ctrl');if(c)c.style.visibility=on?'':'hidden'};
+  const startRun=(reinit)=>{$('gintro').style.display='none';Gm.hold=false;showCtl(true);if(reinit||!running){cur.init()}if(cur.three&&cur.resize)cur.resize();if(!running){running=true;last=performance.now();requestAnimationFrame(loop)}else last=performance.now()};
+  Gm.introLast=()=>introI>=pages.length-1;
+  let pages=[''],introI=0;
+  const showPage=()=>{$('gtext').textContent=pages[introI];const last2=introI>=pages.length-1;$('gstart').textContent=last2?"Let's go!":'Tap to continue';$('gdots').innerHTML=pages.length>1?pages.map((_,i)=>'<i class="'+(i===introI?'on':'')+'"></i>').join(''):'';const pr=Gm.prog.get(),rb=$('gresume');rb.style.display=(pr&&last2)?'block':'none';if(pr)rb.textContent=pr.ph==='gift'?'Open my gift':'Continue where I left off'};
+  Gm.setIntro=txt=>{pages=(txt||'').split(/(?<=[.!?])\s+/).filter(Boolean);if(!pages.length)pages=[''];introI=0;showPage()};
+  $('gstart').onclick=e=>{if(e&&e.stopPropagation)e.stopPropagation();if(introI<pages.length-1){introI++;showPage();beep(660,.06,'triangle',.06);return}Gm.resume=null;Gm.prog.clear();startRun(Gm.dirty);};
+  $('gintro').onclick=e=>{if(e.target.id==='gresume')return;$('gstart').onclick(e)};
+  $('gresume').onclick=e=>{e.stopPropagation();const pr=Gm.prog.get();Gm.resume=pr;startRun(true);if(pr&&pr.ph==='gift')Gm.win()};
+  $('gskip').onclick=()=>{if(confirm('Skip the game and go straight to your gift?')){if(!running&&cur&&cur.prize){$('gintro').style.display='none';cur.init();if(cur.three&&cur.resize)cur.resize();running=true;last=performance.now();requestAnimationFrame(loop)}Gm.hold=false;$('gintro').style.display='none';showCtl(true);Gm.win()}};
+  Gm.showCtl=showCtl;Gm.ZERO=ZERO;
   $('celBtn').onclick=()=>Gm.finish();
 };
 function kb(){if(!$('s-game').classList.contains('on'))return;if(keys.arrowleft||keys.arrowright||keys.arrowup||keys.arrowdown||keys.a||keys.d||keys.w||keys.s){IN.x=((keys.arrowright||keys.d)?1:0)-((keys.arrowleft||keys.a)?1:0);IN.y=((keys.arrowdown||keys.s)?1:0)-((keys.arrowup||keys.w)?1:0)}else if(!$('joy').matches(':active')){IN.x=IN.y=0}}
 function loop(t){if(!running)return;const dt=Math.min(.05,(t-last)/1000);last=t;
-  try{if(Gm.cel){Gm.cel.step(dt);Gm.cel.render()}else{cur.update(dt,IN);if(Gm.achTick)Gm.achTick(dt);if(cur.three&&cur.render)cur.render()}}catch(e){console.error(e)}
+  try{if(Gm.cel){Gm.cel.step(dt);Gm.cel.render()}else if(Gm.hold){cur.update(.0001,Gm.ZERO);if(cur.three&&cur.render)cur.render()}else{cur.update(dt,IN);if(Gm.achTick)Gm.achTick(dt);if(cur.three&&cur.render)cur.render()}}catch(e){console.error(e)}
   IN.press=false;
   const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);cx.save();cx.translate(ox,oy);cx.scale(S,S);cx.beginPath();cx.rect(0,0,LW,LH);cx.clip();
-  try{if(!Gm.cel)cur.draw(cx)}catch(e){console.error(e)}cx.restore();requestAnimationFrame(loop)}
+  try{if(!Gm.cel&&!Gm.hold)cur.draw(cx)}catch(e){console.error(e)}cx.restore();requestAnimationFrame(loop)}
 const GAMES={};Gm.G=GAMES;
 Gm.start=function(who){
   const g=GAMES[who];if(!g)return;Gm.celReset();Gm.resume=null;
   if(g.dom){show('s-quiz');if(window.Net)Net.onGame(null);g.start();return}
-  cur=g();$('g3').style.display=cur.three?'block':'none';$('gintro').style.display='flex';$('gtitle').textContent=cur.title;$('gtext').textContent=cur.text;$('act').textContent=cur.btn;
-  $('act').style.display=cur.btn?'flex':'none';IN.x=IN.y=0;IN.btn=false;running=false;show('s-game');resize();
-  {const pr=Gm.prog.get(),rb=$('gresume');rb.style.display=pr?'block':'none';if(pr)rb.textContent=pr.ph==='gift'?'Open my gift':'Continue where I left off'}
+  cur=g();$('g3').style.display=cur.three?'block':'none';$('gintro').style.display='flex';$('gtitle').textContent=cur.title;Gm.setIntro(cur.text);$('act').textContent=cur.btn;
+  $('act').style.display=cur.btn?'flex':'none';IN.x=IN.y=0;IN.btn=false;running=false;Gm.hold=false;show('s-game');resize();
+  if(cur.three){Gm.hold=true;Gm.showCtl(false);try{cur.init();if(cur.resize)cur.resize()}catch(e){console.error(e)}running=true;last=performance.now();requestAnimationFrame(loop)}
   cx.clearRect(0,0,cv.width,cv.height);if(window.Net)Net.onGame(cur.btn);
 };
 Gm.prog={get(){try{const v=L.get('prog_'+me);return v&&v.ph?v:null}catch(e){return null}},set(o){try{L.set('prog_'+me,o)}catch(e){}},clear(){try{L.set('prog_'+me,null)}catch(e){}}};
 Gm.celReset=function(){if(Gm.achReset)Gm.achReset();if(Gm.cel&&Gm.cel.dispose)Gm.cel.dispose();Gm.cel=null;$('celTxt').style.display=$('celBtn').style.display='none';const c=document.querySelector('.ctrl');if(c)c.style.display='';if(Gm.q3&&Gm.q3.hide)Gm.q3.hide()};
 Gm.win=function(){
-  if(Gm.cel)return;
+  if(Gm.cel)return;Gm.hold=false;
   if(me==='Gianeen'&&Gm.q3&&Gm.q3.ceremony){try{if(Gm.q3.ceremony()){Gm.prog.set({ph:'gift'});return}}catch(e){console.error(e)}}
   else if(running&&cur&&cur.prize&&Gm.mkCel){try{IN.x=IN.y=0;IN.btn=false;const c=document.querySelector('.ctrl');if(c)c.style.display='none';Gm.cel=Gm.mkCel(cur.prize());Gm.prog.set({ph:'gift'});return}catch(e){console.error(e);Gm.cel=null}}
   running=false;reveal()};
@@ -109,41 +117,23 @@ GAMES.Patrick=function(){
 // ---------- JANINE: Family-medicine clinic quiz (5 patients) ----------
 Gm.G.Gianeen={dom:true,start(){
   const C=[
-  {n:'Victoria, 29 · Maid of Honor',c:'Two days of burning with urination and urinary frequency. No fever, no flank pain, no vaginal discharge. Urinalysis: positive leukocyte esterase and nitrites.',
-   dx:['Uncomplicated cystitis (UTI)','Pyelonephritis','Kidney stone','Vaginal yeast infection'],dxA:0,dxW:'Dysuria + frequency with a positive UA and no systemic signs = uncomplicated cystitis.',
-   tx:['Nitrofurantoin for 5 days','Admit for IV ceftriaxone','Fluconazole','Oxybutynin only'],txA:0,txW:'Nitrofurantoin x5 days is a first-line option for uncomplicated cystitis (if kidney function is OK).'},
-  {n:'Jordane, 34 · Matron of Honor',c:'Sore throat for 2 days, fever 101.8°F, no cough. Exam: tonsillar exudates and tender anterior cervical lymph nodes. Rapid strep test positive.',
-   dx:['Strep pharyngitis','Common cold','Allergic rhinitis','Epiglottitis'],dxA:0,dxW:'Fever, exudates, tender anterior nodes, no cough (Centor 4) + positive rapid test = Group A strep.',
-   tx:['Penicillin V or amoxicillin','Oseltamivir','Loratadine + fluticasone nasal spray','Prednisone alone'],txA:0,txW:'Penicillin or amoxicillin for 10 days prevents rheumatic fever and shortens symptoms.'},
-  {n:'Andreina, 41',c:'Months of fatigue, weight gain, constipation, dry skin and feeling cold all the time. Exam: slow reflexes. TSH 12 mIU/L (high), free T4 low.',
-   dx:['Hypothyroidism','Hyperthyroidism','Iron-deficiency anemia','Type 2 diabetes'],dxA:0,dxW:'Classic symptoms with a high TSH and low free T4 = primary hypothyroidism.',
-   tx:['Levothyroxine','Methimazole','Metformin','Oral iron only'],txA:0,txW:'Daily levothyroxine replaces the missing thyroid hormone; recheck TSH in 6–8 weeks.'},
-  {n:'Alexis, 26',c:'Nighttime cough and wheezing, chest tightness when she runs or breathes cold air. History of eczema and hay fever. Exam: expiratory wheeze; peak flow varies day to day.',
-   dx:['Asthma','COPD','Pneumonia','Panic disorder'],dxA:0,dxW:'Episodic wheeze, triggers, atopy and variable airflow = asthma.',
-   tx:['Inhaled corticosteroid controller + albuterol as needed','Antibiotics for 7 days','Daily oral prednisone long-term','Cough suppressant only'],txA:0,txW:'Inhaled steroid controller plus a rescue inhaler (albuterol) is the backbone of asthma care.'},
-  {n:'Sara, 52',c:'Morning headaches. BP 162/102 today and 158/100 at a visit last week. No chest pain, vision change, or confusion. BMI 31, no diabetes. Labs normal.',
-   dx:['Stage 2 hypertension','Hypertensive emergency','Hypothyroidism','Migraine only'],dxA:0,dxW:'Repeated readings ≥ 140/90 = hypertension; no end-organ damage so it is not an emergency.',
-   tx:['DASH diet, exercise + start medication (ACE-i/ARB, thiazide or CCB)','Admit and start IV nitroprusside','Recheck in 5 years','Caffeine and a beta-blocker alone'],txA:0,txW:'Stage 2 HTN usually needs lifestyle change plus medication, often two first-line drugs.'},
-  {n:'Phoebe, 58',c:'BMI 33. Months of fatigue, constant thirst and frequent urination, blurry vision. Fasting glucose 168 mg/dL, HbA1c 8.4%. No ketones.',
-   dx:['Type 2 diabetes','Hyperthyroidism','Diabetes insipidus','Urinary tract infection'],dxA:0,dxW:'Classic symptoms + HbA1c ≥ 6.5% and elevated fasting glucose = type 2 diabetes.',
-   tx:['Lifestyle changes + metformin','Levothyroxine','Desmopressin','Nitrofurantoin'],txA:0,txW:'Metformin plus diet/exercise is first-line for most newly diagnosed T2DM (check kidney function).'},
-  {n:'Francine, 31',c:'Throbbing one-sided headache for 6 hours with nausea, light and sound sensitivity, preceded by zig-zag flashing lights in her vision. Normal neuro exam. Similar episodes before.',
-   dx:['Migraine with aura','Tension-type headache','Cluster headache','Subarachnoid hemorrhage'],dxA:0,dxW:'Unilateral throbbing headache with nausea, photophobia and a visual aura = migraine with aura.',
-   tx:['Triptan (e.g. sumatriptan) ± an NSAID, in a dark quiet room','Opioids daily','Antibiotics','Start estrogen birth control'],txA:0,txW:'Triptans (with an NSAID) abort a migraine. Estrogen-containing contraception is avoided with aura.'},
-  {n:'Tara, 45',c:'Burning behind the breastbone after meals and when lying down, sour taste in her mouth, for 3 months. No trouble swallowing, weight loss, or black stools.',
-   dx:['GERD (acid reflux)','Heart attack','Peptic ulcer with bleeding','Gallstones'],dxA:0,dxW:'Post-meal heartburn, regurgitation, worse lying down, no alarm features = GERD.',
-   tx:['Lifestyle changes + 4–8 week trial of a proton pump inhibitor','Urgent surgery','Daily NSAIDs','Antibiotics for 14 days'],txA:0,txW:'Lifestyle changes plus an empiric PPI trial is standard when there are no alarm symptoms.'},
-  {n:'Rachel, 37',c:'Four weeks of low mood, loss of interest, poor sleep, low energy and trouble concentrating. PHQ-9 score 16. No thoughts of self-harm. TSH normal.',
-   dx:['Major depressive disorder (moderate)','Bipolar disorder','Hypothyroidism','Normal sadness'],dxA:0,dxW:'≥ 2 weeks of depressed mood/anhedonia with functional impairment and PHQ-9 of 15–19 = moderate major depression.',
-   tx:['SSRI (e.g. sertraline) + psychotherapy, follow up in 2–4 weeks','Benzodiazepine alone','Lithium','No follow-up needed'],txA:0,txW:'An SSRI plus therapy is first line; follow up early to check response, side effects and safety.'}];
+  {n:'Victoria, 29 · Maid of Honor',f:'Says the bouquet is not responsible.',c:'It burns when she pees. It has been two days.',dx:['A urinary tract infection (UTI)','A broken arm','A sunburn'],dxW:'Burning with urination is a classic UTI.',tx:['Antibiotics','A cast','Sunscreen'],txW:'A short course of antibiotics clears a simple UTI.'},
+  {n:'Jordane, 34 · Matron of Honor',f:'Has opinions about the seating chart.',c:'Sore throat and a fever. The strep test is positive.',dx:['Strep throat','A sprained ankle','Hiccups'],dxW:'Sore throat, fever and a positive strep test means strep throat.',tx:['Antibiotics','A cast','More cake'],txW:'Penicillin or amoxicillin treats strep.'},
+  {n:'Andreina, 41',f:'Brought her own snacks to the rehearsal.',c:'Always tired and cold, and gaining weight. Her thyroid test is low.',dx:['Underactive thyroid','A broken wrist','Food poisoning'],dxW:'Tired, cold and weight gain with a low thyroid test is hypothyroidism.',tx:['A daily thyroid pill','An ice pack','Cough syrup'],txW:'Levothyroxine replaces the missing thyroid hormone.'},
+  {n:'Alexis, 26',f:'Danced the whole night. Regrets nothing.',c:'Coughs and wheezes when she runs or breathes cold air.',dx:['Asthma','A sunburn','A broken nose'],dxW:'Wheezing with exercise and cold air is asthma.',tx:['An inhaler','A cast','Eye drops'],txW:'A rescue inhaler opens the airways.'},
+  {n:'Sara, 52',f:'Still has glitter in her hair.',c:'Headaches and a blood pressure of 160 over 100.',dx:['High blood pressure','Low blood sugar','A sprained wrist'],dxW:'Repeated readings over 140 over 90 mean high blood pressure.',tx:['Exercise, less salt and BP medicine','A cast','Extra salt'],txW:'Lifestyle changes plus medicine bring it down.'},
+  {n:'Phoebe, 58',f:'Did the electric slide twice.',c:'Very thirsty and peeing a lot. Her blood sugar is high.',dx:['Type 2 diabetes','Hiccups','A broken rib'],dxW:'Thirst, frequent urination and high blood sugar mean diabetes.',tx:['Healthy diet, exercise and metformin','Eat more candy','Stitches'],txW:'Metformin with diet and exercise is the usual start.'},
+  {n:'Francine, 31',f:'Her heels are in a different zip code.',c:'Throbbing headache. She sees zig-zag lights and hates bright light.',dx:['A migraine','A stubbed toe','An ear infection'],dxW:'Throbbing pain with zig-zag lights is a migraine with aura.',tx:['A dark quiet room and migraine medicine','Antibiotics for her toe','Run a marathon'],txW:'Rest in the dark plus a migraine medicine helps.'},
+  {n:'Tara, 45',f:'Ate three servings of the appetizer.',c:'A burning chest after big meals and a sour taste in her mouth.',dx:['Acid reflux','A broken collarbone','A sunburn'],dxW:'Burning after meals with a sour taste is acid reflux.',tx:['Smaller meals and an antacid','A cast','An ice bath'],txW:'Smaller meals and acid reducers help reflux.'},
+  {n:'Rachel, 37',f:'Cried at the vows. And the toast. And the cake.',c:'Sad for a month, no energy, and cannot sleep.',dx:['Depression','A sunburn','Allergies'],dxW:'A month of low mood, low energy and poor sleep is depression.',tx:['Talk therapy and medicine','A cast','Just ignore it'],txW:'Therapy and medicine work well, and she should not wait.'}];
   const XTRA=['Also, I cannot stop thinking about the bouquet toss.','Also, I think I am allergic to Mondays.','Also, I may have sampled too much wedding cake.','Also, my phone is at 1 percent and I am taking it personally.','Also, my feet hurt from the heels.','Also, I lost the second shoe.','Also, the DJ playlist is not helping.','Also, I ate all of the bachelorette snacks.','Also, I need a hug and a nap.'];
   const RX=['Take two dances and call me after the reception.','One slice of cake, no sharing.','Rest, fluids, and zero group texts.','Charge phone, stay off social media.','Flats for the after party.','Wear matching shoes. Doctor is judging.','Dance it off. Repeat nightly.','Replace snacks. Share the new ones.','Prescribed: brunch with the girls.'];
   const el=$('quizBody');let i=0,mistakes=0;
   function render(step){
     const p=C[i];if(step==='dx'){if(i>0)Gm.prog.set({ph:'play',i,m:mistakes});if(Gm.q3)Gm.q3.show(i,p.c+'  '+XTRA[i])}
-    el.innerHTML=`<div class="qprog">Patient ${i+1} of ${C.length}</div><div class="qcard"><h3>${p.n}</h3><p>${p.c}</p></div>
+    el.innerHTML=`<div class="qprog">Patient ${i+1} of ${C.length}</div><div class="qcard"><h3>${p.n}</h3><small style="opacity:.7;font-style:italic">${p.f||''}</small><p>${p.c}</p></div>
       <h3 style="margin:14px 0 8px">${step==='dx'?'What\'s the diagnosis?':'What\'s the treatment plan?'}</h3><div id="opts"></div><div id="qfb" class="note"></div>`;
-    const opts=step==='dx'?p.dx:p.tx,ans=step==='dx'?p.dxA:p.txA;
+    const base=step==='dx'?p.dx:p.tx,ord=base.map((o,k)=>[o,k]).sort(()=>Math.random()-.5),opts=ord.map(x=>x[0]),ans=ord.findIndex(x=>x[1]===0);
     opts.forEach((o,k)=>{const b=document.createElement('button');b.className='btn ghost qopt';b.textContent=o;
       b.onclick=()=>{if(k===ans){b.classList.add('ok');beep(660,.2,'triangle');Gm.q3&&Gm.q3.good();$('qfb').innerHTML=(step==='dx'?p.dxW:p.txW)+(step==='tx'?'<br><i>Rx: '+RX[i]+'</i>':'');
           [...document.querySelectorAll('.qopt')].forEach(x=>x.disabled=true);
