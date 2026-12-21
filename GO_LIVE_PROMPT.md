@@ -7,6 +7,9 @@ You are my release engineer. Goal: get my Christmas 2026 gift website live and v
 
 REPO: github.com/MatthewMagno/2026-Christmas-Gifts (static PWA, no build step). Work on branch `claude/hopeful-ptolemy-ku9s9v`, then merge to the default branch ONLY after I approve in step 7.
 
+ORDER OF WORK (important)
+Do everything that needs NO password or login first, in one uninterrupted run: local clone if already authenticated, local testing, bug fixes, style work (use the default look if I have not answered yet), QR code generation, finding the photo-album project, preparing the Xcode archive settings, drafting the device checklist, and pre-writing every command you will need later. Only after all of that is finished, batch every login-needing action together (GitHub, Gmail, Apple) and ask me for all passwords/2FA in one go, in the order you will need them, so I can type them in one sitting. Never stop mid-task for a password if there is other work left that does not need one.
+
 RULES
 - Never write passwords, tokens, or API keys into the repo, commits, or logs. Ask me to type them into the login page/terminal prompt.
 - My email (matthewbmagno@gmail.com) is intentionally in index.html as NOTIFY_EMAIL. Leave it.
