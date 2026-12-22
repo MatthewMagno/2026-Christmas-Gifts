@@ -19,6 +19,8 @@ html,body{overscroll-behavior:none;margin:0;height:100%;background:#0b1d3a;color
 body{background:radial-gradient(circle at 50% 0,#27408b 0,#0b1d3a 60%) fixed;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .screen{display:none;min-height:100vh;padding:28px 20px;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:480px;margin:auto}
 .screen.on{display:flex}
+.screen.on:not(#s-who):not(#s-game){animation:scrin .5s cubic-bezier(.2,.8,.3,1)}@keyframes scrin{from{opacity:0;transform:translateY(16px) scale(.985)}}
+@media(prefers-reduced-motion:reduce){.screen.on{animation:none!important}}
 h1{font-size:28px;margin:0 0 6px} h2{margin:0 0 10px} p{opacity:.85;line-height:1.4}
 .btn{background:linear-gradient(135deg,#ffd45c,#ff9d3c);color:#3a1d00;border:0;border-radius:14px;padding:15px 22px;font-size:17px;font-weight:700;width:100%;margin-top:12px;cursor:pointer}
 .btn.ghost{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
@@ -665,6 +667,17 @@ $('revSend').onclick=async()=>{
 async function flushPending(){const pr=L.get('pending_'+me);if(!pr||!pr.data)return;if(await postReq(pr.data)){markSent(pr);if($('s-card').classList.contains('on'))renderCard()}}
 addEventListener('online',flushPending);setTimeout(flushPending,3000);
 
+
+// falling snow behind the menus (off on game screens and with reduced motion)
+(function(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;opacity:.85';document.body.appendChild(c);
+  const x=c.getContext('2d'),N=(window.Gfx&&Gfx.LOW)||innerWidth<500?45:80;let W=0,H=0,f=[];
+  const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)};size();addEventListener('resize',size);
+  for(let i=0;i<N;i++)f.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,v:.25+Math.random()*.9,p:Math.random()*6.28,s:.2+Math.random()*.5});
+  let on=true;document.addEventListener('visibilitychange',()=>{on=!document.hidden;if(on)requestAnimationFrame(tick)});
+  function tick(){if(!on)return;const g=$('s-game');if(g&&g.classList.contains('on')){x.clearRect(0,0,W,H);return setTimeout(()=>requestAnimationFrame(tick),400)}
+    x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';for(const p of f){p.y+=p.v;p.p+=.012;p.x+=Math.sin(p.p)*p.s;if(p.y>H+4){p.y=-4;p.x=Math.random()*W}x.globalAlpha=Math.min(1,.35+p.r/3);x.beginPath();x.arc(p.x,p.y,p.r,0,6.283);x.fill()}x.globalAlpha=1;requestAnimationFrame(tick)}
+  requestAnimationFrame(tick)})();
 Gm.init();Net.padInit();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(Net.tv)Net.tvStart();else route();

@@ -197,6 +197,7 @@ car=new T.Group();const body=mat(0xcfa05a,{metalness:.35,roughness:.45}),red=mat
       if(x<-14){gone=true;root.remove(cm)}}}}},
   resize(){if(cam)fit(cam)},
   update(dt,IN){
+    if(phase==='won'&&wt<.5)dt*=.3;
     t+=dt;mt-=dt;shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);cd-=dt;
     px=clamp(px+IN.x*1.6*dt,-1,1);const cx=px*(ROAD-1.4);let rp=clamp(-zc/LEN,0,1);
     if(phase==='drive'){zc-=SPD*dt;spawn-=dt;rp=clamp(-zc/LEN,0,1);if(spawn<=0&&en.length<5+Math.round(rp*4)){const cm=Math.random()<.14,e=cm?{g:camel(0,0),x:(Math.random()*2-1)*(ROAD-2),z:zc-130,boom:0,kind:'camel',vx:(Math.random()-.5)*1.4}:{g:truck(),x:(Math.random()*2-1)*(ROAD-1.5),z:zc-130,boom:0,hp:2,fire:1.2+Math.random()*1.6};if(cm)e.g.rotation.y=Math.PI;else e.bub=placeBubble(e.g,TAUNTS[tauntI++%TAUNTS.length],6.4,3.3);e.g.position.set(e.x,0,e.z);sc.add(e.g);en.push(e);spawn=.5-rp*.12+Math.random()*(.5-rp*.12)}
@@ -240,7 +241,7 @@ car=new T.Group();const body=mat(0xcfa05a,{metalness:.35,roughness:.45}),red=mat
       boss.sh=boss.sh.filter(s=>{if(s.dead)sc.remove(s);return!s.dead});
       for(const b of bl){if(!b.dead&&b.position.z<boss.g.position.z+3&&Math.abs(b.position.x-boss.x)<3.4){b.dead=1;boss.hp--;parts.push(...spark(sc,b.position.clone(),0xffffff,6,8));beep(320,.1,'sawtooth',.08)}}
       if(boss.hp<=0){
-        if(phase!=='won'){phase='won';wt=0;boss.sh.forEach(q=>sc.remove(q));boss.sh=[];msg='BOSS DEFEATED!';mt=9;shake=.8;parts.push(...spark(sc,boss.g.position.clone().setY(5),0xffcc33,40,22));beep(660,.3,'square',.1)}
+        if(phase!=='won'){phase='won';wt=0;boss.sh.forEach(q=>sc.remove(q));boss.sh=[];msg='BOSS DEFEATED!';mt=9;shake=.8;parts.push(...spark(sc,boss.g.position.clone().setY(5),0xffcc33,90,26));parts.push(...spark(sc,boss.g.position.clone().setY(3),0xff5533,50,18));beep(660,.3,'square',.1);setTimeout(()=>beep(880,.4,'triangle',.1),180);setTimeout(()=>beep(1175,.6,'triangle',.1),380)}
         wt+=dt;if(Math.random()<dt*16)parts.push(...spark(sc,boss.g.position.clone().add(new T.Vector3((Math.random()-.5)*5,1.5+Math.random()*8,(Math.random()-.5)*2)),Math.random()<.5?0xffaa22:0xfff0a0,14,12));
         boss.g.rotation.z=Math.sin(wt*30)*.04*Math.max(0,1.6-wt);boss.g.scale.y=Math.max(.02,1-Math.max(0,wt-1)*.9);boss.core.visible=false;tint(boss.g,1);if(wt>1.9)boss.g.visible=false;
         if(wt>2.6)Gm.win()}}
