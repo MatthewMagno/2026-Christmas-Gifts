@@ -133,12 +133,12 @@ Gm.G.Gianeen={dom:true,start(){
     const p=C[i];if(step==='dx'){if(i>0)Gm.prog.set({ph:'play',i,m:mistakes});if(Gm.q3)Gm.q3.show(i,p.c+'  '+XTRA[i])}
     el.innerHTML=`<div class="qprog">Patient ${i+1} of ${C.length}</div><div class="qcard"><h3>${p.n}</h3><small style="opacity:.7;font-style:italic">${p.f||''}</small><p>${p.c}</p></div>
       <h3 style="margin:14px 0 8px">${step==='dx'?'What\'s the diagnosis?':'What\'s the treatment plan?'}</h3><div id="opts"></div><div id="qfb" class="note"></div>`;
-    let wr=0;const b0=step==='dx'?p.dx:p.tx,pool=C.filter((_,k)=>k!==i).map(c=>(step==='dx'?c.dx:c.tx)[0]).filter(x=>!b0.includes(x)).sort(()=>Math.random()-.5),base=pool.length?b0.concat(pool[0]):b0,ord=base.map((o,k)=>[o,k]).sort(()=>Math.random()-.5),opts=ord.map(x=>x[0]),ans=ord.findIndex(x=>x[1]===0);
+    let wr=0;const b0=[(step==='dx'?p.dx:p.tx)[0]],pool=C.filter((_,k)=>k!==i).map(c=>(step==='dx'?c.dx:c.tx)[0]).filter(x=>!b0.includes(x)).sort(()=>Math.random()-.5),base=b0.concat(pool.slice(0,4)),ord=base.map((o,k)=>[o,k]).sort(()=>Math.random()-.5),opts=ord.map(x=>x[0]),ans=ord.findIndex(x=>x[1]===0);
     opts.forEach((o,k)=>{const b=document.createElement('button');b.className='btn ghost qopt';b.textContent=o;
       b.onclick=()=>{if(k===ans){b.classList.add('ok');beep(660,.2,'triangle');Gm.q3&&Gm.q3.good();$('qfb').innerHTML=(step==='dx'?p.dxW:p.txW)+(step==='tx'?'<br><i>Rx: '+RX[i]+'</i>':'');
           [...document.querySelectorAll('.qopt')].forEach(x=>x.disabled=true);
           setTimeout(()=>{if(step==='dx')render('tx');else if(++i<C.length)render('dx');else done()},step==='dx'?1900:2300)}
-        else{mistakes++;b.classList.add('bad');b.disabled=true;beep(150,.2,'sawtooth');Gm.q3&&Gm.q3.bad();wr++;if(wr>=3){[...document.querySelectorAll('.qopt')].forEach(x=>x.disabled=true);$('qfb').textContent='Three misses. Take a breath, Doctor, and re-read the case.';setTimeout(()=>render(step),1800)}else $('qfb').textContent='Not quite. Think again, Doctor. ('+(3-wr)+' tries left)'}};
+        else{mistakes++;b.classList.add('bad');b.disabled=true;beep(150,.2,'sawtooth');Gm.q3&&Gm.q3.bad();wr++;if(wr>=2){[...document.querySelectorAll('.qopt')].forEach(x=>x.disabled=true);$('qfb').textContent='Two misses. Take a breath, Doctor, and re-read the case.';setTimeout(()=>render(step),1800)}else $('qfb').textContent='Not quite. Think again, Doctor. ('+(2-wr)+' try left)'}};
       $('opts').appendChild(b)});
     if(window.Net&&Net.quiz)Net.quiz(opts,step==='dx'?'Diagnosis':'Treatment',p.n);Gm.quizAns=k=>{const q=document.querySelectorAll('.qopt')[k];if(q&&!q.disabled)q.click()};
   }
