@@ -1,7 +1,7 @@
 {
   "name": "Magno Family Gift",
-  "short_name": "Free Flight",
-  "description": "Your free round-trip flight from Matthew",
+  "short_name": "Matthew's Gift",
+  "description": "A gift from Matthew",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

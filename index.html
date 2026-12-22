@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Free Flight">
+<meta name="apple-mobile-web-app-title" content="Matthew's Gift">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -50,7 +50,7 @@ h1{font-size:28px;margin:0 0 6px} h2{margin:0 0 10px} p{opacity:.85;line-height:
 .holo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;
  background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.95),transparent 45%),
  repeating-linear-gradient(115deg,#ff5e9e 0,#ffd45c 14%,#5effb0 28%,#5ec8ff 42%,#c15eff 56%,#ff5e9e 70%);background-size:100% 100%,300% 300%;background-position:0 0,var(--mx) var(--my)}
-.cardwrap{perspective:900px;touch-action:none}
+.cardwrap{perspective:900px;touch-action:pan-x pan-y}
 .shine{background-image:linear-gradient(145deg,#fff7d1,#ffd45c 45%,#ff9d3c)}
 .deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;width:100vw;max-width:480px;scrollbar-width:none}
 .deck::-webkit-scrollbar{display:none}.slide{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;padding:6px 20px 0}
@@ -176,13 +176,13 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 <section class="screen" id="s-card">
   <p id="tada" style="font-size:20px;font-weight:700;margin:0 0 14px">TA-DA!</p>
   <div class="deck" id="deck">
-    <div class="slide"><div class="cardwrap" id="cw"><div class="card shine tilt" id="cd"><div class="big">✈️</div><h2>FREE FLIGHT<br>ANYWHERE<br>YOU WANT</h2><div class="sub">Round trip from Houston • Anywhere in the U.S.</div><div class="sub" style="margin-top:10px">From: Matthew 🎄</div><div class="holo"></div></div></div>
+    <div class="slide"><div class="cardwrap" id="cw"><div class="card shine tilt" id="cd"><div class="big">✈️</div><h2>FREE FLIGHT<br>ANYWHERE<br>YOU WANT</h2><div class="sub">Round trip • Domestic</div><div class="sub" style="margin-top:10px">From: Matthew 🎄</div><div class="holo"></div></div></div>
   
   <button class="btn" id="redeem">✈️ Redeem it now</button></div>
     <div class="slide"><div class="cardwrap" id="cw2"><div class="card shine tilt photo" id="cd2"><div class="big">📸</div><h2>FAMILY<br>PHOTO<br>ALBUM</h2><div class="sub">Every Magno memory in one app</div><div class="sub" style="margin-top:10px">From: Matthew 🎄</div><div class="holo"></div></div></div>
     <button class="btn" id="photos">📸 Open Family Photos</button></div>
   </div>
-  <div class="dots"><i class="d on"></i><i class="d"></i></div><p class="hint" style="margin:6px 0 0">Swipe ◀ ▶ for your second gift</p>
+  <div class="dots"><i class="d on" data-i="0"></i><i class="d" data-i="1"></i></div><p class="hint" style="margin:6px 0 0">Swipe ◀ ▶ for your second gift</p>
   <button class="btn ghost" id="replay">Play the game again</button>
   <button class="btn ghost" id="install">📲 Save this to my phone</button>
   <p class="hint" id="redeemedNote"></p>
@@ -298,7 +298,7 @@ function tilt(el,host){
   host.addEventListener('pointerup',reset);host.addEventListener('pointerleave',reset);
   addEventListener('deviceorientation',e=>{if(e.gamma==null||!el.offsetParent)return;set(.5+Math.max(-30,Math.min(30,e.gamma))/60,.5+Math.max(-30,Math.min(30,(e.beta||0)-40))/60)});
 }
-tilt($('cd'),$('cw'));tilt($('cd2'),$('cw2'));
+$('deck').addEventListener('keydown',()=>{});document.querySelectorAll('.dots .d').forEach(d=>{d.style.cursor='pointer';d.onclick=()=>{const k=$('deck');k.scrollTo({left:k.clientWidth*(+d.dataset.i),behavior:'smooth'})}});addEventListener('keydown',e=>{const k=$('deck');if(!k.offsetParent)return;if(e.key==='ArrowRight')k.scrollBy({left:k.clientWidth,behavior:'smooth'});if(e.key==='ArrowLeft')k.scrollBy({left:-k.clientWidth,behavior:'smooth'})});tilt($('cd'),$('cw'));tilt($('cd2'),$('cw2'));
 $('photos').onclick=()=>{PHOTOS_URL?location.href=PHOTOS_URL:alert('Family Photos is coming soon!')};
 $('deck').addEventListener('scroll',e=>{const i=Math.round(e.target.scrollLeft/e.target.clientWidth);document.querySelectorAll('.d').forEach((d,j)=>d.classList.toggle('on',i===j))});tilt($('pw'));
 // floating sparkles
@@ -318,8 +318,8 @@ $('install').onclick=async()=>{
   if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return}
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   $('iosBody').innerHTML=ios
-   ?'<ol><li>Tap the <b>Share</b> button <span style="font-size:20px">⬆️</span> at the bottom of Safari</li><li>Scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b> — it\'ll show up with a ✈️ icon named “Free Flight”</li></ol>'
-   :'<ol><li>Tap the browser menu <b>⋮</b></li><li>Tap <b>Add to Home screen</b> / <b>Install app</b></li><li>Confirm — look for the ✈️ “Free Flight” icon</li></ol>';
+   ?'<ol><li>Tap the <b>⋯</b> button at the bottom right of Safari (older Safari: the <b>Share</b> button <span style="font-size:20px">⬆️</span>)</li><li>Tap <b>Share</b>, then scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b> — it\'ll show up with a ✈️ icon named “Matthew\'s Gift”</li></ol>'
+   :'<ol><li>Tap the browser menu <b>⋮</b></li><li>Tap <b>Add to Home screen</b> / <b>Install app</b></li><li>Confirm — look for the ✈️ “Matthew\'s Gift” icon</li></ol>';
   $('ios').classList.add('on');
 };
 
