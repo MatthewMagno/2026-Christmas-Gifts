@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Magno Family Gift</title>
 <meta name="theme-color" content="#0b1d3a">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" id="mf" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap" rel="stylesheet">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -128,6 +128,50 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 .gcard{padding:16px 14px;border-radius:14px;background:linear-gradient(145deg,#fff7d1,#ffb347);color:#3a1d00;font-weight:800;font-size:17px}.gcard.blue{background:linear-gradient(145deg,#e6f7ff,#7fb0ff)}
 #act,#padAct{font-size:15px;font-weight:800;letter-spacing:1.5px}#padAct{font-size:20px}
 
+/* ===== 3D gift objects ===== */
+.o3box{width:var(--w,180px);height:var(--w,180px);perspective:760px;position:relative;margin:0 auto;flex:none}
+.o3in{position:absolute;left:50%;top:50%;width:0;height:0;transform:scale(calc(var(--w,180px)/180px));transform-style:preserve-3d}
+.o3shadow{position:absolute;left:-58px;top:62px;width:116px;height:20px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(7px);animation:o3sh 4s ease-in-out infinite}
+@keyframes o3sh{50%{transform:scale(.8);opacity:.7}}
+.o3float{position:absolute;left:0;top:0;transform-style:preserve-3d;animation:o3fl 4s ease-in-out infinite}
+@keyframes o3fl{50%{transform:translateY(-9px)}}
+.plane{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:o3pz 9s linear infinite}
+@keyframes o3pz{from{transform:rotateX(60deg) rotateZ(0)}to{transform:rotateX(60deg) rotateZ(360deg)}}
+.plane svg{position:absolute;left:-72px;top:-72px;width:144px;height:144px;overflow:visible}
+.pframe{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:o3py 8s linear infinite}
+@keyframes o3py{from{transform:rotateX(-10deg) rotateY(0)}to{transform:rotateX(-10deg) rotateY(360deg)}}
+.pframe>div{position:absolute;backface-visibility:hidden}
+.pf-front,.pf-back{width:118px;height:148px;left:-59px;top:-74px;border-radius:7px}
+.pf-front{background:linear-gradient(135deg,#ffe58a,#d9982b 55%,#fff0a8);transform:translateZ(9px);padding:11px;box-shadow:inset 0 0 0 2px rgba(120,70,0,.35)}
+.pf-front svg{width:100%;height:100%;display:block;border-radius:2px;box-shadow:inset 0 0 8px #000}
+.pf-back{background:#6b3d12;transform:rotateY(180deg) translateZ(9px)}
+.pf-r,.pf-l{width:18px;height:148px;left:-9px;top:-74px;background:linear-gradient(#e8b64a,#a8701a)}
+.pf-r{transform:rotateY(90deg) translateZ(59px)}.pf-l{transform:rotateY(-90deg) translateZ(59px)}
+.pf-t,.pf-b{width:118px;height:18px;left:-59px;top:-9px;background:linear-gradient(90deg,#e8b64a,#c98a22)}
+.pf-t{transform:rotateX(90deg) translateZ(74px)}.pf-b{transform:rotateX(-90deg) translateZ(74px)}
+@media (prefers-reduced-motion:reduce){.plane,.pframe,.o3float,.o3shadow{animation:none}.plane{transform:rotateX(60deg) rotateZ(35deg)}.pframe{transform:rotateX(-10deg) rotateY(-25deg)}}
+/* carousel */
+#s-card{justify-content:flex-start;padding-top:calc(34px + env(safe-area-inset-top))}
+.car{position:relative;width:100%;height:330px;perspective:1100px;touch-action:pan-y;cursor:grab}
+.ci{position:absolute;left:50%;top:0;width:236px;margin-left:-118px;height:316px;border-radius:26px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#3a1d00;background:linear-gradient(150deg,#fff7d1,#ffd45c 48%,#ff9d3c);box-shadow:0 0 50px rgba(255,212,92,.35),0 18px 40px rgba(0,0,0,.5);transition:transform .6s cubic-bezier(.3,1.1,.4,1),opacity .5s,filter .5s}
+.ci.photo{background:linear-gradient(150deg,#e6f7ff,#8fd3ff 48%,#5b7cff);box-shadow:0 0 50px rgba(127,208,255,.35),0 18px 40px rgba(0,0,0,.5)}
+.ci h2{font-family:"Caprasimo",Georgia,serif;margin:2px 0 0;font-size:27px;line-height:1.05;font-weight:400}.ci .sub{font-weight:700;font-size:13px;opacity:.75}
+.ci .holo{opacity:.3}
+.cdesc{min-height:84px;max-width:340px;margin:12px 0 0;font-size:16px;line-height:1.4;color:#f3e5cc;transition:opacity .25s}
+.cdesc b{color:#ffd45c;font-weight:700}.cdesc .ct{color:#ffd45c;font-family:"Caprasimo",Georgia,serif;font-weight:400;font-size:21px;display:block;margin-bottom:3px}
+.carnav{display:flex;align-items:center;gap:16px;margin-top:2px}
+.carnav button.ar{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:50%;width:38px;height:38px;font-size:17px;cursor:pointer}
+.gc3{display:flex;flex-direction:column;align-items:center;gap:0;font-weight:800;font-size:16px;color:#fff}
+#rvGifts{align-items:flex-start;gap:6px}
+.dscr{max-width:340px;font-size:17px;line-height:1.45;color:#f3e5cc;margin:4px 0 10px}
+.dscr b{color:#ffd45c}
+.bigt{font-family:"Caprasimo",Georgia,serif;font-weight:400;font-size:34px;line-height:1.02;margin:6px 0 8px;color:#fff4e3}
+.bigt span{color:#ffd45c}
+.ipanel{background:rgba(255,255,255,.1);border-radius:16px;padding:6px 14px;margin:10px 0;text-align:left;font-size:15px;width:100%}
+.altlink{background:none;border:0;color:#ffd45c;font-size:14px;text-decoration:underline;margin-top:8px;cursor:pointer;font-family:inherit}
+.alts h4{margin:12px 0 2px;font-size:13px;color:#ffd45c}.alts ol{margin:2px 0;padding-left:20px;font-size:14px}
+.modal>div{max-height:86vh;overflow:auto}
+#ios .fin{margin:10px 0 2px;font-weight:700;color:#ffd45c}
 /* ===== opening unwrap screen ===== */
 #s-who{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:none;overflow:hidden;z-index:2;
   background:radial-gradient(1.5px 1.5px at 18% 12%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 8%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 88% 26%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 34% 30%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 8% 44%,#fff7 50%,transparent 51%),radial-gradient(120% 70% at 50% 100%,#18285a,transparent 70%),#0c1632}
@@ -167,12 +211,15 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 #s-who .wwho{position:absolute;left:0;right:0;bottom:0;padding:0 18px calc(26px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
 #s-who .wwho h2{margin:0 0 12px;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#b8c3ee;opacity:0;transition:opacity .5s .3s}
 #s-who.w5 .wwho h2{opacity:1}
-#s-who .wnames{display:grid;gap:9px}
-#s-who .wname{display:flex;align-items:center;gap:14px;padding:11px 16px 11px 12px;border-radius:18px;border:0;font:inherit;color:#0c1632;font-weight:800;font-size:18px;text-align:left;background:#fff4e3;cursor:pointer;opacity:0;transform:translateY(30px) scale(.96);transition:transform .55s cubic-bezier(.3,1.4,.5,1),opacity .4s}
-#s-who .wname i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:"Caprasimo",Georgia,serif;font-weight:400;font-size:19px;color:#fff;flex:none}
-#s-who .wname:nth-child(1) i{background:#c42a3d}#s-who .wname:nth-child(2) i{background:#1f7a5c}#s-who .wname:nth-child(3) i{background:#2f62d3}#s-who .wname:nth-child(4) i{background:#b8741a}#s-who .wname:nth-child(5) i{background:#8a3fb0}
-#s-who.w5 .wname{opacity:1;transform:none}
-#s-who.w5 .wname:nth-child(1){transition-delay:.15s}#s-who.w5 .wname:nth-child(2){transition-delay:.25s}#s-who.w5 .wname:nth-child(3){transition-delay:.35s}#s-who.w5 .wname:nth-child(4){transition-delay:.45s}#s-who.w5 .wname:nth-child(5){transition-delay:.55s}
+#s-who .wwho{max-width:none;padding-left:0;padding-right:0}
+#s-who .wnames{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px calc(50% - 66px) 10px;-webkit-overflow-scrolling:touch}
+#s-who .wnames::-webkit-scrollbar{display:none}
+#s-who .wname{flex:0 0 132px;scroll-snap-align:center;flex-direction:column;gap:6px;padding:10px 8px 12px;text-align:center;justify-content:center;border-radius:22px;font-size:19px;font-family:"Caprasimo",Georgia,serif;font-weight:400;transform:translateY(30px) scale(.82);opacity:0;transition:transform .45s cubic-bezier(.3,1.3,.5,1),opacity .4s,box-shadow .3s}
+#s-who .wname svg{width:104px;height:104px;display:block;border-radius:50%}
+#s-who .wname small{display:block;font-family:-apple-system,sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a6a58;margin-top:-4px;min-height:13px}
+#s-who.w5 .wname{opacity:.6;transform:scale(.84)}
+#s-who.w5 .wname.ctr{opacity:1;transform:scale(1.06);box-shadow:0 10px 30px rgba(245,195,90,.45),0 0 0 3px #f5c35a}
+#s-who .whint{text-align:center;font-size:13px;color:#b8c3ee;margin:6px 0 0;opacity:0;transition:opacity .5s .8s}#s-who.w5 .whint{opacity:1}
 @media (prefers-reduced-motion:reduce){#s-who *{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}}
 </style>
 </head>
@@ -197,7 +244,7 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
     <path class="tail" d="M120 80 C 150 40, 190 70, 200 20 S 230 -30, 250 -50" fill="none" stroke="#f5c35a" stroke-width="12" stroke-linecap="round"/>
   </svg></div>
   <div class="wgreet"><h1><span class="w">Merry</span><span class="w">Christmas</span></h1><p>You've got a special gift from <b>Matthew</b></p></div>
-  <div class="wwho"><h2>Who are you?</h2><div class="wnames" id="names"></div></div>
+  <div class="wwho"><h2>Who are you?</h2><div class="wnames" id="names"></div><p class="whint">Swipe to find yourself, then tap</p></div>
 </section>
 
 
@@ -209,7 +256,7 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 <div id="flash" style="display:none;position:fixed;inset:0;background:#fff;z-index:45;pointer-events:none"></div>
 <canvas id="q3" style="display:none;position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:44vh;z-index:1"></canvas><div id="toast"><small>ACHIEVEMENT UNLOCKED</small><b></b></div><div id="celTxt"><b></b><span></span></div><button class="btn" id="celBtn">Open my gifts</button><div id="bubble"><span id="btxt"></span><i id="btail"></i></div>
 <section class="screen" id="s-quiz"><div id="quizBody" style="width:100%"></div><p class="hint" style="font-size:11px">For fun — not real medical advice</p></section>
-<section class="screen" id="s-reveal"><h1 id="rvT"></h1><p id="rvS"></p><div class="rvobj" id="rvO"></div><p class="hint" id="rvHint">Tap it!</p><div class="gifts" id="rvGifts"><div class="gcard">Free Flight</div><div class="gcard blue">Family Photo Album</div></div><button class="btn" id="rvBtn" style="display:none">Open my gifts</button></section>
+<section class="screen" id="s-reveal"><h1 id="rvT"></h1><p id="rvS"></p><div class="rvobj" id="rvO"></div><p class="hint" id="rvHint">Tap it!</p><div class="gifts" id="rvGifts"><div class="gc3"><div class="o3box" data-obj="plane" style="--w:130px"></div>Free Flight</div><div class="gc3"><div class="o3box" data-obj="frame" style="--w:130px"></div>Family Photo Album</div></div><button class="btn" id="rvBtn" style="display:none">Open my gifts</button></section>
 
 <section class="screen" id="s-mode"><h1>Ready to play?</h1><p>First you play a little game to unlock your gifts.</p>
  <button class="btn" id="modePhone">Let's play!</button><button class="btn ghost" id="modeTV" style="display:none" hidden>Play on the TV</button></section>
@@ -233,18 +280,37 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 
 <!-- 3. reveal / home -->
 <section class="screen" id="s-card">
-  <p id="tada" style="font-size:20px;font-weight:700;margin:0 0 14px">TA-DA!</p>
-  <div class="deck" id="deck">
-    <div class="slide"><div class="cardwrap" id="cw"><div class="card shine tilt" id="cd"><div class="big">✈️</div><h2>FREE FLIGHT<br>ANYWHERE<br>YOU WANT</h2><div class="sub">Round trip • Domestic</div><div class="sub" style="margin-top:10px">From: Matthew 🎄</div><div class="holo"></div></div></div>
-  
-  <button class="btn" id="redeem">✈️ Redeem it now</button></div>
-    <div class="slide"><div class="cardwrap" id="cw2"><div class="card shine tilt photo" id="cd2"><div class="big">📸</div><h2>FAMILY<br>PHOTO<br>ALBUM</h2><div class="sub">Every Magno memory in one app</div><div class="sub" style="margin-top:10px">From: Matthew 🎄</div><div class="holo"></div></div></div>
-    <button class="btn" id="photos">📸 Open Family Photos</button></div>
+  <p id="tada" style="font-size:20px;font-weight:700;margin:0 0 10px">TA-DA!</p>
+  <div class="car" id="car">
+    <div class="ci" data-i="0"><div class="o3box" data-obj="plane"></div><h2 class="cap">FREE FLIGHT</h2><div class="sub">Round trip • Domestic</div><div class="sub">From: Matthew 🎄</div><div class="holo"></div></div>
+    <div class="ci photo" data-i="1"><div class="o3box" data-obj="frame"></div><h2 class="cap">FAMILY PHOTO ALBUM</h2><div class="sub">2001 – 2013 and counting</div><div class="sub">From: Matthew 🎄</div><div class="holo"></div></div>
   </div>
-  <div class="dots"><i class="d on" data-i="0"></i><i class="d" data-i="1"></i></div><p class="hint" style="margin:6px 0 0">Swipe ◀ ▶ for your second gift</p>
-  <button class="btn ghost" id="replay">Play the game again</button>
-  <button class="btn ghost" id="install">📲 Save this to my phone</button>
+  <div class="dots" id="cdots"><i class="d on" data-i="0"></i><i class="d" data-i="1"></i></div>
+  <div class="cdesc" id="cdesc"></div>
+  <button class="btn" id="carGo">Continue</button>
+  <p class="hint" style="margin:8px 0 0">Swipe ◀ ▶ to see both gifts</p>
+</section>
+
+<!-- 3b. free flight -->
+<section class="screen" id="s-fly">
+  <div class="o3box" data-obj="plane" style="--w:200px"></div>
+  <h1 class="bigt">Free Flight<br><span>anywhere you want</span></h1>
+  <p class="dscr">A free round-trip flight <b>anywhere you want</b> in the US (domestic). Pick the place, pick the dates, and Matthew books it.</p>
+  <button class="btn" id="saveBtn">📲 Save this on my phone to redeem later</button>
+  <button class="btn" id="redeem" style="display:none">✈️ Redeem my free flight</button>
+  <button class="btn ghost" id="flyNext">Continue</button>
   <p class="hint" id="redeemedNote"></p>
+</section>
+
+<!-- 3c. photo album -->
+<section class="screen" id="s-album">
+  <div class="o3box" data-obj="frame" style="--w:200px"></div>
+  <h1 class="bigt">Family<br><span>Photo Album</span></h1>
+  <p class="dscr">Magno memories from <b>2001–2013</b>, more on the way.</p>
+  <button class="btn" id="photos">🖼️ Open family photos</button>
+  <p class="hint" style="margin:6px 0 0">Opens in TestFlight — install the TestFlight app first if you don't have it.</p>
+  <button class="btn ghost" id="albBack">‹ Back to Free Flight</button>
+  <button class="btn ghost" id="replay">Play the game again</button>
 </section>
 
 <!-- 4. redeem form -->
@@ -293,6 +359,9 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 <div class="modal" id="ios"><div>
   <h3 style="margin-top:0">Save to your phone</h3>
   <div id="iosBody"></div>
+  <div class="fin">Open the app and redeem whenever you want — it'll automatically notify Matthew.</div>
+  <button class="altlink" id="altTog">Safari looks different?</button>
+  <div class="alts" id="alts" style="display:none"></div>
   <button class="btn" onclick="document.getElementById('ios').classList.remove('on')">Got it</button>
 </div></div>
 
@@ -308,17 +377,72 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 // Redemption emails go here (via FormSubmit.co — first submission sends a one-time confirmation link to this address).
 const NOTIFY_EMAIL = "matthewbmagno@gmail.com";
 // TestFlight (or any) link for the Family Photos app:
-const PHOTOS_URL = "";
+const PHOTOS_URL = "https://testflight.apple.com/join/7TExVYjN";
 const FAMILY = ["Tim","Gianeen","Patrick","Dad","Mom"];
 const COUPLES = {Gianeen:"Patrick", Patrick:"Gianeen", Dad:"Mom", Mom:"Dad"};
 // ========================
 const $=id=>document.getElementById(id);
 const L={get:k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set:(k,v)=>localStorage.setItem(k,JSON.stringify(v))};
 let me=L.get('me');
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+// per-person link: ?p=<Name> identifies the player (home-screen app opens straight to their gift)
+(function(){const q=new URLSearchParams(location.search).get('p'),id=q&&FAMILY.find(n=>n.toLowerCase()===q.trim().toLowerCase());
+  if(id){me=id;L.set('me',id);if(standalone())L.set('opened_'+id,true)}})();
+function tagUrl(){
+  const f=me&&FAMILY.includes(me);
+  try{const u=new URL(location.href);if(f)u.searchParams.set('p',me);else u.searchParams.delete('p');history.replaceState(null,'',u.pathname+u.search+u.hash)}catch(e){}
+  const m=$('mf');if(m)m.setAttribute('href',f?'manifest-'+me.toLowerCase()+'.json':'manifest.json');
+}
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('switch').style.display=(id==='s-who'||!me||id==='s-game')?'none':'block';scrollTo(0,0)}
 
 // who
-FAMILY.forEach(n=>{const b=document.createElement('button');b.className='wname';b.innerHTML='<i>'+n[0]+'</i>'+n;b.onclick=()=>{me=n;L.set('me',n);route()};$('names').appendChild(b)});
+// ---- stylized cartoon avatars (hand-drawn SVG, no photos) ----
+const AV=(()=>{
+  const face=(o)=>{
+    const sk=o.skin,dk=o.skin2||'#00000022';
+    return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><linearGradient id="bg${o.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${o.bg[0]}"/><stop offset="1" stop-color="${o.bg[1]}"/></linearGradient><clipPath id="cl${o.id}"><circle cx="60" cy="60" r="60"/></clipPath></defs>
+<g clip-path="url(#cl${o.id})"><rect width="120" height="120" fill="url(#bg${o.id})"/>
+<g fill="#fff" opacity=".55"><circle cx="14" cy="20" r="2"/><circle cx="104" cy="14" r="2.5"/><circle cx="22" cy="48" r="1.6"/><circle cx="100" cy="44" r="1.8"/><circle cx="86" cy="26" r="1.4"/></g>
+${o.back||''}
+<path d="M12 124 C12 98 34 92 60 92 C86 92 108 98 108 124Z" fill="${o.shirt}"/>${o.shirtX||''}
+<rect x="50" y="80" width="20" height="18" rx="6" fill="${sk}"/><path d="M50 90 Q60 96 70 90 L70 94 Q60 100 50 94Z" fill="${dk}"/>
+<circle cx="33" cy="62" r="6" fill="${sk}"/><circle cx="87" cy="62" r="6" fill="${sk}"/>${o.ears||''}
+<ellipse cx="60" cy="58" rx="27" ry="31" fill="${sk}"/>
+${o.hair}
+<ellipse cx="49" cy="60" rx="3.3" ry="4.2" fill="${o.eye||'#2a1710'}"/><ellipse cx="71" cy="60" rx="3.3" ry="4.2" fill="${o.eye||'#2a1710'}"/>
+<circle cx="50.2" cy="58.5" r="1.2" fill="#fff"/><circle cx="72.2" cy="58.5" r="1.2" fill="#fff"/>
+<path d="M43 52 Q49 48.5 55 51.5M65 51.5 Q71 48.5 77 52" stroke="${o.brow||'#2a1710'}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M60 62 Q57 68 60 69 Q63 69 62.5 67.5" stroke="${dk}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+${o.mouth||'<path d="M48.5 71 Q60 84 71.5 71 Q60 74.5 48.5 71Z" fill="#fff" stroke="#6b2a22" stroke-width="2" stroke-linejoin="round"/>'}
+<circle cx="42" cy="68" r="5" fill="#ff7a7a" opacity=".28"/><circle cx="78" cy="68" r="5" fill="#ff7a7a" opacity=".28"/>
+${o.front||''}</g></svg>`};
+  return{
+  Dad:face({id:'d',skin:'#d9a066',skin2:'#b57a46',bg:['#1f7a5c','#0f4a38'],shirt:'#c42a3d',shirtX:'<path d="M20 110 L100 110 M24 118 L96 118" stroke="#fff4e3" stroke-width="4" opacity=".85"/><path d="M60 94 l-8 -4 l0 -3 l16 0 l0 3z" fill="#fff4e3"/>',
+    hair:'<path d="M32 56 C28 26 46 18 64 19 C84 20 92 34 88 56 C86 46 82 40 74 38 C60 42 44 40 38 46 C34 48 33 52 32 56Z" fill="#1c1512"/><path d="M38 46 C48 42 62 38 74 38" stroke="#3a2c25" stroke-width="2" fill="none"/>',
+    brow:'#1c1512'}),
+  Mom:face({id:'m',skin:'#d6995f',skin2:'#b07240',bg:['#c42a3d','#7a1426'],shirt:'#1f7a5c',shirtX:'<path d="M42 94 Q60 108 78 94" stroke="#f5c35a" stroke-width="3" fill="none"/><circle cx="60" cy="104" r="3" fill="#f5c35a"/>',
+    ears:'<circle cx="32" cy="70" r="3" fill="#f5c35a"/><circle cx="88" cy="70" r="3" fill="#f5c35a"/>',
+    hair:'<path d="M30 64 C22 34 40 17 62 17 C86 17 98 36 90 64 C88 50 84 42 78 38 C70 46 52 46 42 38 C36 44 32 52 30 64Z" fill="#17110e"/><path d="M44 38 C54 44 68 44 78 38" stroke="#3a2c25" stroke-width="2" fill="none"/>',brow:'#17110e'}),
+  Gianeen:face({id:'g',skin:'#dba773',skin2:'#b98050',bg:['#2f62d3','#1a3a86'],shirt:'#fff4e3',shirtX:'<path d="M30 112 L90 112" stroke="#c42a3d" stroke-width="5"/><path d="M40 120 L80 120" stroke="#1f7a5c" stroke-width="5"/>',
+    back:'<path d="M26 58 C20 14 100 14 94 58 L102 112 L18 112Z" fill="#2c1a12"/>',
+    hair:'<path d="M28 62 C24 30 44 20 60 21 C78 20 96 30 92 62 C90 50 80 36 62 33 C60 44 46 52 34 58 C32 60 30 61 28 62Z" fill="#2c1a12"/><path d="M62 33 C58 24 54 22 50 22" stroke="#4a2e22" stroke-width="2" fill="none"/>',brow:'#2c1a12'}),
+  Tim:face({id:'t',skin:'#d9a066',skin2:'#b57a46',bg:['#b8741a','#6e3f0a'],shirt:'#1f7a5c',shirtX:'<path d="M42 94 L60 112 L78 94" stroke="#0f4a38" stroke-width="5" fill="none"/><circle cx="60" cy="104" r="2.5" fill="#fff4e3"/>',
+    hair:'<path d="M32 56 C26 28 42 15 60 16 C80 15 94 28 88 56 C86 46 84 42 80 38 L72 44 L66 36 L58 44 L50 36 L44 44 L38 40 C34 44 33 50 32 56Z" fill="#141010"/><path d="M44 36 L40 28 M60 33 L60 24 M76 36 L82 28" stroke="#141010" stroke-width="5" stroke-linecap="round"/>',brow:'#141010',
+    mouth:'<path d="M47 70 Q60 86 73 70 Q60 75 47 70Z" fill="#fff" stroke="#6b2a22" stroke-width="2" stroke-linejoin="round"/>'}),
+  Patrick:face({id:'p',skin:'#b7c0cb',skin2:'#8a95a3',bg:['#5a6372','#2e3440'],shirt:'#7d8798',shirtX:'<text x="60" y="112" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="13" fill="#e8edf5">NPC</text>',eye:'#2e3440',brow:'#2e3440',
+    hair:'<path d="M33 52 C30 28 46 20 60 20 C76 20 90 28 87 52 C84 42 74 36 60 36 C46 36 36 42 33 52Z" fill="#6b7482"/>',
+    mouth:'<path d="M52 74 L68 74" stroke="#4a5262" stroke-width="3" stroke-linecap="round"/>',
+    front:'<path d="M40 40 L50 40" stroke="none"/>'})};
+})();
+const WHO_LABEL={Mom:'Gina',Dad:'Carlo',Gianeen:'',Tim:'Timothy',Patrick:''};
+const WHO_ORDER=["Mom","Dad","Gianeen","Tim","Patrick"];
+WHO_ORDER.forEach(n=>{const b=document.createElement('button');b.className='wname';b.dataset.n=n;b.innerHTML=AV[n]+'<span>'+n+'</span><small>'+(WHO_LABEL[n]||'')+'</small>';b.onclick=()=>{me=n;L.set('me',n);route()};$('names').appendChild(b)});
+(function(){const r=$('names');let t;
+  const upd=()=>{const c=r.getBoundingClientRect(),mid=c.left+c.width/2;let best=null,bd=1e9;r.querySelectorAll('.wname').forEach(b=>{const k=b.getBoundingClientRect(),d=Math.abs(k.left+k.width/2-mid);b.classList.remove('ctr');if(d<bd){bd=d;best=b}});best&&best.classList.add('ctr')};
+  r.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(upd,40);upd()},{passive:true});
+  r.querySelectorAll('.wname').forEach(b=>b.addEventListener('click',e=>{if(!b.classList.contains('ctr')){e.stopImmediatePropagation();b.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}},true));
+  new MutationObserver(()=>setTimeout(upd,50)).observe($('s-who'),{attributes:true,attributeFilter:['class']});setTimeout(upd,100);addEventListener('resize',upd)})();
 $('switch').onclick=()=>{if(confirm('Switch to a different person?')){localStorage.removeItem('me');me=null;route()}};
 // opening unwrap sequence
 const Intro=(()=>{const el=$('s-who'),cv=$('wcf'),cx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let timers=[],parts=[],raf=0;
@@ -332,15 +456,19 @@ const Intro=(()=>{const el=$('s-who'),cv=$('wcf'),cx=cv.getContext('2d'),reduce=
   el.addEventListener('click',e=>{if(cur<5&&!e.target.closest('.wname')){stop();set(5)}});
   return{play}})();
 function route(){
+  tagUrl();
   if(!me){show('s-who');Intro.play();return}
-  if(L.get('opened_'+me)){$('tada').textContent='Hi '+me+'!';renderCard();return show('s-card')}
+  if(L.get('opened_'+me)){$('tada').textContent='Hi '+me+'!';renderCard();return standalone()?showFly():(Car.reset(),show('s-card'))}
   show('s-mode');
 }
+function showFly(){renderCard();show('s-fly')}
 function renderCard(){
   const r=L.get('redeemed_'+me),pn=L.get('pending_'+me);
   const rc=r&&typeof r==='object'?r:(r?{t:r}:null);
   $('redeemedNote').textContent=pn?'Your request is saved and will send automatically as soon as you are online.':rc?'Request sent '+new Date(rc.t).toLocaleDateString()+(rc.dest?' ('+rc.dest+')':'')+(rc.id?' · ID '+rc.id:'')+'. Matthew will be in touch!':'';
-  $('install').style.display=(matchMedia('(display-mode: standalone)').matches||navigator.standalone)?'none':'block';
+  const st=standalone();
+  $('saveBtn').style.display=st?'none':'block';$('redeem').style.display=st?'block':'none';
+  if(typeof Car!=='undefined')Car.reset();
 }
 
 // pack opening
@@ -368,9 +496,40 @@ function tilt(el,host){
   host.addEventListener('pointerup',reset);host.addEventListener('pointerleave',reset);
   addEventListener('deviceorientation',e=>{if(e.gamma==null||!el.offsetParent)return;set(.5+Math.max(-30,Math.min(30,e.gamma))/60,.5+Math.max(-30,Math.min(30,(e.beta||0)-40))/60)});
 }
-$('deck').addEventListener('keydown',()=>{});document.querySelectorAll('.dots .d').forEach(d=>{d.style.cursor='pointer';d.onclick=()=>{const k=$('deck');k.scrollTo({left:k.clientWidth*(+d.dataset.i),behavior:'smooth'})}});addEventListener('keydown',e=>{const k=$('deck');if(!k.offsetParent)return;if(e.key==='ArrowRight')k.scrollBy({left:k.clientWidth,behavior:'smooth'});if(e.key==='ArrowLeft')k.scrollBy({left:-k.clientWidth,behavior:'smooth'})});tilt($('cd'),$('cw'));tilt($('cd2'),$('cw2'));
-$('photos').onclick=()=>{PHOTOS_URL?location.href=PHOTOS_URL:alert('Family Photos is coming soon!')};
-$('deck').addEventListener('scroll',e=>{const i=Math.round(e.target.scrollLeft/e.target.clientWidth);document.querySelectorAll('.d').forEach((d,j)=>d.classList.toggle('on',i===j))});tilt($('pw'));
+// ---- 3D gift objects (CSS-3D layered plane + photo frame) ----
+function planeHTML(){
+  const body='M50 3 C56 12 57 26 57 38 L94 63 L94 72 L57 58 L57 80 L65 91 L65 96 L50 92 L35 96 L35 91 L43 80 L43 58 L6 72 L6 63 L43 38 C43 26 44 12 50 3Z';
+  let L3='';const n=9;
+  for(let i=0;i<n;i++){const z=(i-(n-1)/2)*2.4,top=i===n-1,c=top?'#ffffff':`hsl(${215-i*2},${30+i*3}%,${48+i*3.5}%)`;
+    L3+=`<svg viewBox="0 0 100 100" style="transform:translateZ(${z}px)"><path d="${body}" fill="${c}"/>`+(top?`<path d="M50 3 C53 8 54.5 14 55 20 L45 20 C45.5 14 47 8 50 3Z" fill="#c42a3d"/><path d="M6 63 L15 57 L15 66 L6 72Z M94 63 L85 57 L85 66 L94 72Z" fill="#c42a3d"/><path d="M35 91 L43 80 L43 85 L35 96Z M65 91 L57 80 L57 85 L65 96Z" fill="#c42a3d"/><path d="M47 24 L53 24 M47 30 L53 30 M47 36 L53 36 M47 42 L53 42 M47 48 L53 48 M47 54 L53 54" stroke="#3b6fd8" stroke-width="2.6" stroke-linecap="round"/><path d="M50 3 C56 12 57 26 57 38 L57 80" stroke="#c9d6ee" stroke-width="1" fill="none"/>`:'')+`</svg>`}
+  return `<div class="o3in"><div class="o3shadow"></div><div class="o3float"><div class="plane">${L3}</div></div></div>`;
+}
+function frameHTML(){
+  const pic=`<svg viewBox="0 0 100 130" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="fsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b9bff"/><stop offset="1" stop-color="#bfe4ff"/></linearGradient></defs><rect width="100" height="130" fill="url(#fsk)"/><circle cx="72" cy="30" r="12" fill="#ffd45c"/><path d="M0 92 L26 56 L48 86 L66 66 L100 100 L100 130 L0 130Z" fill="#2f8f5f"/><path d="M0 108 Q30 90 60 106 T100 104 L100 130 L0 130Z" fill="#1f7a5c"/><path d="M26 56 L19 66 L33 66Z" fill="#fff"/><rect x="40" y="96" width="22" height="16" fill="#c42a3d"/><path d="M37 96 L51 84 L65 96Z" fill="#7a1426"/><path d="M50 22 c-4 -6 -12 -1 -7 5 l7 7 l7 -7 c5 -6 -3 -11 -7 -5z" fill="#ff5e7e" transform="translate(-22 4) scale(.8)"/></svg>`;
+  return `<div class="o3in"><div class="o3shadow"></div><div class="o3float"><div class="pframe"><div class="pf-back"></div><div class="pf-l"></div><div class="pf-r"></div><div class="pf-t"></div><div class="pf-b"></div><div class="pf-front">${pic}</div></div></div></div>`;
+}
+document.querySelectorAll('.o3box').forEach(b=>{b.innerHTML=b.dataset.obj==='plane'?planeHTML():frameHTML()});
+
+// ---- 3D carousel ----
+const GIFTS=[{t:'Free Flight',d:'A free round-trip flight <b>anywhere you want</b> in the US. Domestic, on Matthew.'},{t:'Family Photo Album',d:'Magno memories from <b>2001–2013</b>, more on the way.'}];
+const Car=(()=>{const el=$('car'),items=[...el.querySelectorAll('.ci')],dots=[...document.querySelectorAll('#cdots .d')];let cur=0;
+  const render=()=>{items.forEach((c,i)=>{const o=i-cur,a=Math.abs(o);c.style.transform=`translateX(${o*58}%) translateZ(${-a*170}px) rotateY(${-o*42}deg) scale(${a?.86:1})`;c.style.opacity=a?.62:1;c.style.filter=a?'brightness(.6)':'none';c.style.zIndex=10-a;c.style.pointerEvents='auto'});
+    dots.forEach((d,j)=>d.classList.toggle('on',j===cur));
+    const g=GIFTS[cur],ds=$('cdesc');ds.style.opacity=0;setTimeout(()=>{ds.innerHTML='<span class="ct">'+g.t+'</span>'+g.d;ds.style.opacity=1},160)};
+  const go=i=>{i=Math.max(0,Math.min(items.length-1,i));if(i===cur)return;cur=i;render()};
+  let sx=null,moved=false;
+  el.addEventListener('pointerdown',e=>{sx=e.clientX;moved=false});
+  el.addEventListener('pointermove',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>10)moved=true});
+  addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go(cur+(dx<0?1:-1))});
+  items.forEach((c,i)=>c.addEventListener('click',()=>{if(!moved)go(i)}));
+  dots.forEach(d=>{d.style.cursor='pointer';d.onclick=()=>go(+d.dataset.i)});
+  addEventListener('keydown',e=>{if(!$('s-card').classList.contains('on'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);if(e.key==='Enter')$('carGo').click()});
+  const reset=()=>{cur=0;render()};render();return{go,reset,get cur(){return cur}}})();
+$('carGo').onclick=()=>showFly();
+$('flyNext').onclick=()=>show('s-album');
+$('albBack').onclick=()=>show('s-fly');
+$('photos').onclick=()=>{if(PHOTOS_URL)location.href=PHOTOS_URL;else alert('Family Photos is coming soon!')};
+tilt($('pw'));
 // floating sparkles
 setInterval(()=>{if(!document.querySelector('#s-pack.on,#s-card.on'))return;const s=document.createElement('div');s.className='sparkle';s.style.left=Math.random()*100+'vw';s.style.top='100vh';document.body.appendChild(s);setTimeout(()=>s.remove(),3000)},500);
 
@@ -383,15 +542,34 @@ function confetti(){
 
 // install
 let deferred=null;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
-$('install').onclick=async()=>{
-  if(deferred){deferred.prompt();await deferred.userChoice;deferred=null;return}
-  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  $('iosBody').innerHTML=ios
-   ?'<ol><li>Tap the <b>⋯</b> button at the bottom right of Safari (older Safari: the <b>Share</b> button <span style="font-size:20px">⬆️</span>)</li><li>Tap <b>Share</b>, then scroll down and tap <b>Add to Home Screen</b></li><li>Tap <b>Add</b> — it\'ll show up with a ✈️ icon named “Matthew\'s Gift”</li></ol>'
-   :'<ol><li>Tap the browser menu <b>⋮</b></li><li>Tap <b>Add to Home screen</b> / <b>Install app</b></li><li>Confirm — look for the ✈️ “Matthew\'s Gift” icon</li></ol>';
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});addEventListener('appinstalled',()=>{deferred=null});
+function browserKind(){
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios)return /CriOS/.test(ua)?'ios-chrome':/FxiOS/.test(ua)?'ios-firefox':/EdgiOS/.test(ua)?'ios-edge':'ios-safari';
+  if(/android/i.test(ua))return /SamsungBrowser/.test(ua)?'android-samsung':/Firefox/.test(ua)?'android-firefox':'android-chrome';
+  return 'desktop';
+}
+const STEPS={
+ 'ios-safari':['Tap the <b>menu icon</b> at the left end of the address bar at the bottom of Safari (the little lines icon next to the web address)','Tap <b>Share</b>, then scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>'],
+ 'ios-chrome':['Tap the <b>Share</b> icon (square with an arrow) in the address bar','Scroll down and tap <b>Add to Home Screen</b>','Tap <b>Add</b>'],
+ 'ios-other':['Open this page in <b>Safari</b> (copy the link into Safari)','Tap the <b>menu icon</b> at the left end of the address bar, then <b>Share</b>','Tap <b>Add to Home Screen</b>, then <b>Add</b>'],
+ 'android':['Tap the browser menu <b>⋮</b>','Tap <b>Add to Home screen</b> (or <b>Install app</b>)','Tap <b>Add</b> / <b>Install</b>'],
+ 'desktop':['Open this page on your phone','Open the browser menu and tap <b>Add to Home Screen</b>','Tap <b>Add</b>']};
+function stepsFor(k){return k==='ios-safari'?STEPS['ios-safari']:k==='ios-chrome'||k==='ios-edge'?STEPS['ios-chrome']:k.startsWith('ios')?STEPS['ios-other']:k.startsWith('android')?STEPS.android:STEPS.desktop}
+const ol=a=>'<ol>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+function openInstall(){
+  if(deferred){deferred.prompt();deferred.userChoice.then(()=>{deferred=null});return}
+  const k=browserKind();
+  $('iosBody').innerHTML=ol(stepsFor(k));
+  $('alts').innerHTML='<h4>Safari with a ⋯ button at the bottom right</h4>'+ol(['Tap <b>⋯</b>','Tap <b>Share</b>, then <b>Add to Home Screen</b>','Tap <b>Add</b>'])
+   +'<h4>Older Safari with a Share button ⬆️ in the toolbar</h4>'+ol(['Tap <b>Share</b> ⬆️','Scroll down, tap <b>Add to Home Screen</b>','Tap <b>Add</b>'])
+   +'<h4>Chrome on iPhone</h4>'+ol(STEPS['ios-chrome'])
+   +'<h4>Android (Chrome)</h4>'+ol(STEPS.android);
+  $('alts').style.display='none';$('altTog').textContent='Safari looks different?';
   $('ios').classList.add('on');
-};
+}
+$('altTog').onclick=()=>{const a=$('alts'),on=a.style.display==='none';a.style.display=on?'block':'none';$('altTog').textContent=on?'Hide other versions':'Safari looks different?'};
+$('saveBtn').onclick=openInstall;
 
 // form setup
 const allAirports=Object.assign({},AIRPORTS);
@@ -434,8 +612,8 @@ function buildGroup(){
 $('redeem').onclick=()=>{buildGroup();show('s-form')};
 document.addEventListener('dragstart',e=>e.preventDefault());
 $('replay').onclick=()=>{Net.tv?Gm.start(me):show('s-mode')};
-$('back').onclick=()=>show('s-card');
-$('home').onclick=()=>{renderCard();show('s-card')};
+$('back').onclick=()=>show('s-fly');
+$('home').onclick=()=>showFly();
 
 function rcpt(sum){return sum.map(r=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span style="opacity:.7">${r[0]}</span><b style="text-align:right">${r[1]}</b></div>`).join('')}
 async function postReq(data){
@@ -469,7 +647,7 @@ $('f').onsubmit=e=>{
     "Request ID":id,Who:me,From:$('from').selectedOptions[0].textContent,
     Destination:dest,"Destination airports":air,
     "Date type":mode==='specific'?'Specific dates':'General timeframe',When:when,
-    "Traveling with":group.length?group.join(', '):'Just them',Notes:'(none)'
+    "Traveling with":group.length?group.join(', '):'Just them',Notes:'(none)',"Player link":location.origin+location.pathname+'?p='+me,"Opened from":standalone()?'Home-screen app':'Browser'
   };
   const sum=[['From',data.From],['To',dest],['When',when],['Traveling with',data["Traveling with"]]];
   curReq={id,data,dest,sum};
