@@ -162,3 +162,21 @@ function reveal(){
     setTimeout(()=>{$('rvT').textContent='There are TWO gifts inside!';$('rvS').textContent='A free flight and a family photo album';$('rvGifts').style.display='flex';$('rvBtn').style.display='block'},700)};
   $('rvBtn').onclick=()=>Gm.finish();
 }
+
+// ---------- Background music: soft music-box loop (public-domain carol), starts on first tap, mute button remembered ----------
+const Mus=(()=>{
+  const F={D3:146.83,G2:98,C3:130.81,D4:293.66,E4:329.63,'F#4':369.99,G4:392,A4:440,B4:493.88,C5:523.25};
+  const B=.62,ML=[['D4',1],['G4',1],['G4',.5],['A4',.5],['G4',.5],['F#4',.5],['E4',1],['E4',1],['E4',1],['A4',1],['A4',.5],['B4',.5],['A4',.5],['G4',.5],['F#4',1],['D4',1],['D4',1],['B4',1],['B4',.5],['C5',.5],['B4',.5],['A4',.5],['G4',1],['E4',1],['D4',.5],['D4',.5],['E4',1],['A4',1],['F#4',1],['G4',3]];
+  const BASS=['G2','C3','D3','D3','G2','G2','D3','G2'],LEN=ML.reduce((s,n)=>s+n[1],0)*B;
+  let on=false,muted=false,mg=null,timer=null,next=0,btn=null;
+  try{muted=localStorage.getItem('mute')==='1'}catch(e){}
+  function bell(f,t,d,v){const o=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain();o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.76;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);const g2=AC.createGain();g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(mg);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+  function sched(){if(!on||!AC)return;while(next<AC.currentTime+2){let t=next;ML.forEach(n=>{bell(F[n[0]],t,n[1]*B*2.2,.5);t+=n[1]*B});BASS.forEach((b,k)=>bell(F[b],next+k*3*B,3*B*1.6,.55));next+=LEN+B}}
+  function sync(){if(!btn)return;btn.textContent=muted?'🔇':'🔊';btn.setAttribute('aria-label',muted?'Turn music on':'Turn music off')}
+  function go(){if(on||muted||document.body.classList.contains('tv'))return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();if(!mg){mg=AC.createGain();mg.gain.value=.05;mg.connect(AC.destination)}on=true;next=AC.currentTime+.2;sched();timer=setInterval(sched,500)}catch(e){}}
+  function stop(){on=false;clearInterval(timer);if(mg){mg.gain.cancelScheduledValues(0);mg.disconnect();mg=null}}
+  function toggle(){muted=!muted;try{localStorage.setItem('mute',muted?'1':'0')}catch(e){}if(muted)stop();else go();sync()}
+  function init(){btn=document.createElement('button');btn.style.cssText='position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:99;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;font-size:18px;cursor:pointer';btn.onclick=e=>{e.stopPropagation();toggle()};document.body.appendChild(btn);sync();document.addEventListener('pointerdown',go,{once:true});document.addEventListener('visibilitychange',()=>{if(!AC||muted)return;if(document.hidden){AC.suspend()}else AC.resume()})}
+  if(document.body)init();else addEventListener('DOMContentLoaded',init);
+  return{go,stop,toggle};
+})();
