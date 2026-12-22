@@ -77,6 +77,6 @@ Net.padInit=function(){
   $('codeGo').onclick=()=>{$('codeErr').textContent='Connecting…';Net.phoneConnect($('codeIn').value,err=>{if(err)$('codeErr').textContent=err;else{$('codeErr').textContent='';show('s-pad');$('padMsg').textContent='Connected! Starting on the TV…';$('padCtl').style.display='flex';$('padQuiz').style.display='none'}})};
   $('codeBack').onclick=()=>show('s-mode');
   $('padReconnect').onclick=()=>show('s-code');
-  $('tvLink').onclick=()=>{location.search='?tv'};
+  if($('tvLink'))$('tvLink').onclick=()=>{location.search='?tv'};
 };
 })();

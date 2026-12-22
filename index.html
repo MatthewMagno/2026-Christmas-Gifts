@@ -6,6 +6,7 @@
 <title>Magno Family Gift</title>
 <meta name="theme-color" content="#0b1d3a">
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Caprasimo&display=swap" rel="stylesheet">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -126,6 +127,53 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 .gb.sm:before,.gb.sm:after{content:"";position:absolute;background:#d6334a}.gb.sm:before{left:50%;width:10px;top:0;bottom:0;margin-left:-5px}.gb.sm:after{top:50%;left:0;right:0;height:10px;margin-top:-5px}
 .gcard{padding:16px 14px;border-radius:14px;background:linear-gradient(145deg,#fff7d1,#ffb347);color:#3a1d00;font-weight:800;font-size:17px}.gcard.blue{background:linear-gradient(145deg,#e6f7ff,#7fb0ff)}
 #act,#padAct{font-size:15px;font-weight:800;letter-spacing:1.5px}#padAct{font-size:20px}
+
+/* ===== opening unwrap screen ===== */
+#s-who{position:fixed;inset:0;max-width:none;margin:0;padding:0;display:none;overflow:hidden;z-index:2;
+  background:radial-gradient(1.5px 1.5px at 18% 12%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 72% 8%,#fff9 50%,transparent 51%),radial-gradient(2px 2px at 88% 26%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 34% 30%,#fff6 50%,transparent 51%),radial-gradient(1.5px 1.5px at 8% 44%,#fff7 50%,transparent 51%),radial-gradient(120% 70% at 50% 100%,#18285a,transparent 70%),#0c1632}
+#s-who.on{display:block}
+#s-who .wcf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+#s-who .wbox{position:absolute;left:50%;top:32%;width:min(68vw,300px);aspect-ratio:1;transform:translate(-50%,-190%);opacity:0;transition:transform .8s cubic-bezier(.3,1.45,.5,1),opacity .3s}
+#s-who .wbox svg{width:100%;height:100%;overflow:visible}
+#s-who.w1 .wbox,#s-who.w2 .wbox,#s-who.w3 .wbox{transform:translate(-50%,-50%);opacity:1}
+#s-who.w1 .wbox svg{animation:w-wiggle .9s .8s ease-in-out}
+#s-who.w2 .wbox svg{animation:w-shake .5s ease-in-out 2}
+@keyframes w-wiggle{0%,100%{transform:rotate(0)}20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+@keyframes w-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px) rotate(-1deg)}75%{transform:translateX(4px) rotate(1deg)}}
+#s-who.w4 .wbox,#s-who.w5 .wbox{transform:translate(-50%,40%) scale(.35);opacity:0;transition:transform .7s ease-in,opacity .5s .2s}
+#s-who .rib,#s-who .bow,#s-who .lid,#s-who .tail{transition:transform .9s cubic-bezier(.5,0,.2,1),opacity .6s}
+#s-who .rib-v{transform-origin:120px 112px}#s-who .rib-h{transform-origin:120px 100px}#s-who .bow{transform-origin:120px 80px}
+#s-who.w2 .rib-v,#s-who.w3 .rib-v,#s-who.w4 .rib-v,#s-who.w5 .rib-v{transform:translateY(-70px) scaleY(.1);opacity:0}
+#s-who.w2 .rib-h,#s-who.w3 .rib-h,#s-who.w4 .rib-h,#s-who.w5 .rib-h{transform:scaleX(.05);opacity:0}
+#s-who.w2 .bow,#s-who.w3 .bow,#s-who.w4 .bow,#s-who.w5 .bow{transform:translate(70px,-90px) rotate(560deg) scale(.1);opacity:0}
+#s-who .tail{stroke-dasharray:260;stroke-dashoffset:260;opacity:0}
+#s-who.w2 .tail,#s-who.w3 .tail{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .9s ease-out,opacity .3s}
+#s-who.w4 .tail,#s-who.w5 .tail{opacity:0;stroke-dashoffset:-260;transition:stroke-dashoffset .6s,opacity .4s}
+#s-who .lid{transform-origin:120px 100px}
+#s-who.w3 .lid,#s-who.w4 .lid,#s-who.w5 .lid{transform:translate(-50px,-120px) rotate(-24deg);opacity:0;transition:transform .8s cubic-bezier(.2,.8,.3,1),opacity .6s .25s}
+#s-who .glow{opacity:0;transform-origin:120px 110px;transform:scale(.3);transition:opacity .5s,transform .9s}
+#s-who.w3 .glow{opacity:1;transform:scale(1.25)}
+#s-who.w4 .glow,#s-who.w5 .glow{opacity:0;transform:scale(2);transition:opacity .6s,transform .9s}
+#s-who .rays{transform-origin:120px 110px;animation:w-spin 14s linear infinite}
+@keyframes w-spin{to{transform:rotate(360deg)}}
+#s-who .wgreet{position:absolute;left:0;right:0;top:18%;padding:0 22px;text-align:center;transition:transform .8s cubic-bezier(.3,.9,.3,1)}
+#s-who .wgreet h1{margin:0;font-family:"Caprasimo",Georgia,serif;font-weight:400;font-size:clamp(46px,15vw,66px);line-height:.95;color:#fff4e3}
+#s-who .wgreet h1 .w{display:block;opacity:0;transform:translateY(34px) rotate(-3deg);transition:transform .7s cubic-bezier(.3,1.4,.5,1),opacity .5s}
+#s-who .wgreet h1 .w:nth-child(2){color:#f5c35a;transition-delay:.18s}
+#s-who .wgreet p{margin:16px auto 0;max-width:24ch;font-size:17px;line-height:1.4;color:#f3e5cc;opacity:0;transform:translateY(12px);transition:opacity .6s .55s,transform .6s .55s}
+#s-who .wgreet p b{color:#f5c35a;font-weight:800}
+#s-who.w4 .wgreet h1 .w,#s-who.w5 .wgreet h1 .w,#s-who.w4 .wgreet p,#s-who.w5 .wgreet p{opacity:1;transform:none}
+#s-who.w5 .wgreet{transform:translateY(-34px) scale(.84)}
+#s-who .wwho{position:absolute;left:0;right:0;bottom:0;padding:0 18px calc(26px + env(safe-area-inset-bottom));max-width:480px;margin:0 auto}
+#s-who .wwho h2{margin:0 0 12px;text-align:center;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:#b8c3ee;opacity:0;transition:opacity .5s .3s}
+#s-who.w5 .wwho h2{opacity:1}
+#s-who .wnames{display:grid;gap:9px}
+#s-who .wname{display:flex;align-items:center;gap:14px;padding:11px 16px 11px 12px;border-radius:18px;border:0;font:inherit;color:#0c1632;font-weight:800;font-size:18px;text-align:left;background:#fff4e3;cursor:pointer;opacity:0;transform:translateY(30px) scale(.96);transition:transform .55s cubic-bezier(.3,1.4,.5,1),opacity .4s}
+#s-who .wname i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-family:"Caprasimo",Georgia,serif;font-weight:400;font-size:19px;color:#fff;flex:none}
+#s-who .wname:nth-child(1) i{background:#c42a3d}#s-who .wname:nth-child(2) i{background:#1f7a5c}#s-who .wname:nth-child(3) i{background:#2f62d3}#s-who .wname:nth-child(4) i{background:#b8741a}#s-who .wname:nth-child(5) i{background:#8a3fb0}
+#s-who.w5 .wname{opacity:1;transform:none}
+#s-who.w5 .wname:nth-child(1){transition-delay:.15s}#s-who.w5 .wname:nth-child(2){transition-delay:.25s}#s-who.w5 .wname:nth-child(3){transition-delay:.35s}#s-who.w5 .wname:nth-child(4){transition-delay:.45s}#s-who.w5 .wname:nth-child(5){transition-delay:.55s}
+@media (prefers-reduced-motion:reduce){#s-who *{transition-duration:.01ms!important;transition-delay:0s!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -133,12 +181,23 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 <button class="toplink" id="switch" style="display:none">Not you?</button>
 
 <!-- 1. who are you -->
-<section class="screen" id="s-who">
-  <div class="gb sm"></div>
-  <h1>Merry Christmas!</h1>
-  <p>You've got a special gift from Matthew.<br><b>Who are you?</b></p>
-  <div class="names" id="names"></div>
-  <button class="tvlink" id="tvLink">Setting up the TV? Tap here</button>
+<section class="screen w0" id="s-who">
+  <canvas class="wcf" id="wcf"></canvas>
+  <div class="wbox"><svg viewBox="0 0 240 240" aria-hidden="true">
+    <ellipse cx="120" cy="226" rx="86" ry="9" fill="#000" opacity=".28"/>
+    <defs><radialGradient id="wgl"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient></defs>
+    <g class="glow"><circle cx="120" cy="110" r="90" fill="url(#wgl)"/>
+      <g class="rays" fill="#ffe9a8" opacity=".55"><polygon points="120,110 112,-60 128,-60"/><polygon points="120,110 112,280 128,280"/><polygon points="120,110 -60,102 -60,118"/><polygon points="120,110 300,102 300,118"/><polygon points="120,110 -6,-6 6,-18"/><polygon points="120,110 246,246 234,258"/><polygon points="120,110 246,-6 234,-18"/><polygon points="120,110 -6,246 6,258"/></g></g>
+    <rect x="40" y="112" width="160" height="108" rx="10" fill="#c42a3d"/>
+    <rect x="40" y="112" width="160" height="22" fill="#8f1b2c" opacity=".55"/>
+    <rect class="rib rib-v" x="108" y="112" width="24" height="108" fill="#f5c35a"/>
+    <g class="lid"><rect x="30" y="80" width="180" height="40" rx="9" fill="#d63348"/><rect x="30" y="108" width="180" height="12" rx="6" fill="#8f1b2c" opacity=".45"/>
+      <rect class="rib rib-h" x="108" y="80" width="24" height="40" fill="#f5c35a"/>
+      <g class="bow"><ellipse cx="97" cy="70" rx="26" ry="14" transform="rotate(-24 97 70)" fill="#f5c35a"/><ellipse cx="143" cy="70" rx="26" ry="14" transform="rotate(24 143 70)" fill="#f5c35a"/><ellipse cx="97" cy="70" rx="14" ry="6" transform="rotate(-24 97 70)" fill="#d69b2a" opacity=".6"/><ellipse cx="143" cy="70" rx="14" ry="6" transform="rotate(24 143 70)" fill="#d69b2a" opacity=".6"/><circle cx="120" cy="78" r="10" fill="#e3a93a"/></g></g>
+    <path class="tail" d="M120 80 C 150 40, 190 70, 200 20 S 230 -30, 250 -50" fill="none" stroke="#f5c35a" stroke-width="12" stroke-linecap="round"/>
+  </svg></div>
+  <div class="wgreet"><h1><span class="w">Merry</span><span class="w">Christmas</span></h1><p>You've got a special gift from <b>Matthew</b></p></div>
+  <div class="wwho"><h2>Who are you?</h2><div class="wnames" id="names"></div></div>
 </section>
 
 
@@ -153,7 +212,7 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 <section class="screen" id="s-reveal"><h1 id="rvT"></h1><p id="rvS"></p><div class="rvobj" id="rvO"></div><p class="hint" id="rvHint">Tap it!</p><div class="gifts" id="rvGifts"><div class="gcard">Free Flight</div><div class="gcard blue">Family Photo Album</div></div><button class="btn" id="rvBtn" style="display:none">Open my gifts</button></section>
 
 <section class="screen" id="s-mode"><h1>Ready to play?</h1><p>First you play a little game to unlock your gifts.</p>
- <button class="btn" id="modePhone">Play on my phone</button><button class="btn ghost" id="modeTV">Play on the TV</button></section>
+ <button class="btn" id="modePhone">Let's play!</button><button class="btn ghost" id="modeTV" style="display:none" hidden>Play on the TV</button></section>
 <section class="screen" id="s-code"><h2>Connect to the TV</h2><p>On the TV's web browser, go to this same site and add <b>?tv</b> to the end. Then type the 4-letter code shown on the TV.</p>
  <input id="codeIn" maxlength="4" placeholder="CODE" autocapitalize="characters" autocomplete="off" style="user-select:text;-webkit-user-select:text"><p id="codeErr" class="hint" style="color:#ffb3b3"></p>
  <button class="btn" id="codeGo">Connect</button><button class="btn ghost" id="codeBack">Back</button></section>
@@ -259,10 +318,21 @@ let me=L.get('me');
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('switch').style.display=(id==='s-who'||!me||id==='s-game')?'none':'block';scrollTo(0,0)}
 
 // who
-FAMILY.forEach(n=>{const b=document.createElement('button');b.className='btn';b.textContent=n;b.onclick=()=>{me=n;L.set('me',n);route()};$('names').appendChild(b)});
+FAMILY.forEach(n=>{const b=document.createElement('button');b.className='wname';b.innerHTML='<i>'+n[0]+'</i>'+n;b.onclick=()=>{me=n;L.set('me',n);route()};$('names').appendChild(b)});
 $('switch').onclick=()=>{if(confirm('Switch to a different person?')){localStorage.removeItem('me');me=null;route()}};
+// opening unwrap sequence
+const Intro=(()=>{const el=$('s-who'),cv=$('wcf'),cx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let timers=[],parts=[],raf=0;
+  const cols=['#f5c35a','#c42a3d','#fff4e3','#1f7a5c','#6f9bff'];
+  const size=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0)};
+  const burst=n=>{size();const r=cv.getBoundingClientRect();for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=2+Math.random()*5;parts.push({x:r.width/2,y:r.height*.32,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4,r:Math.random()*6,vr:(Math.random()-.5)*.4,w:5+Math.random()*5,h:3+Math.random()*4,c:cols[i%5],life:90+Math.random()*40})}if(!raf)raf=requestAnimationFrame(tick)};
+  const tick=()=>{const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);parts=parts.filter(p=>p.life>0&&p.y<r.height+20);parts.forEach(p=>{p.vy+=.18;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.life/30);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.h/2,p.w,p.h);cx.restore()});raf=parts.length?requestAnimationFrame(tick):0};
+  let cur=0;const set=n=>{el.className='screen on w'+n;cur=n;if(!reduce){if(n===3)burst(70);if(n===4)burst(26)}};
+  const stop=()=>{timers.forEach(clearTimeout);timers=[]};
+  const play=()=>{stop();if(reduce)return set(5);set(0);[[250,1],[2100,2],[3300,3],[4700,4],[6300,5]].forEach(([t,n])=>timers.push(setTimeout(()=>set(n),t)))};
+  el.addEventListener('click',e=>{if(cur<5&&!e.target.closest('.wname')){stop();set(5)}});
+  return{play}})();
 function route(){
-  if(!me)return show('s-who');
+  if(!me){show('s-who');Intro.play();return}
   if(L.get('opened_'+me)){$('tada').textContent='Hi '+me+'!';renderCard();return show('s-card')}
   show('s-mode');
 }
