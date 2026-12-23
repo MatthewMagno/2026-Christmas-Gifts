@@ -309,8 +309,10 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
   <div class="o3box" data-obj="frame" style="--w:200px"></div>
   <h1 class="bigt">Family<br><span>Photo Album</span></h1>
   <p class="dscr">Magno memories from <b>2001–2013</b>, more on the way.</p>
-  <button class="btn" id="photos">🖼️ Open family photos</button>
-  <p class="hint" style="margin:6px 0 0">Opens in TestFlight — install the TestFlight app first if you don't have it.</p>
+  <button class="btn" id="photos">🖼️ Open on the website</button>
+  <p class="hint" style="margin:6px 0 10px">Works in any browser. You'll need the family password. Matthew will send it.</p>
+  <button class="btn ghost" id="photosApp">📱 Open in the app</button>
+  <p class="hint" style="margin:6px 0 0">Opens in TestFlight. Install the TestFlight app first if you don't have it.</p>
   <button class="btn ghost" id="albBack">‹ Back to Free Flight</button>
   <button class="btn ghost" id="replay">Play the game again</button>
 </section>
@@ -380,6 +382,7 @@ body.tv .ctrl{display:none}body.tv #redeem,body.tv #install{display:none!importa
 const NOTIFY_EMAIL = "matthewbmagno@gmail.com";
 // TestFlight (or any) link for the Family Photos app:
 const PHOTOS_URL = "https://testflight.apple.com/join/7TExVYjN";
+const PHOTOS_WEB = "https://photos.magnochristmas.com";
 const FAMILY = ["Tim","Gianeen","Patrick","Dad","Mom"];
 const COUPLES = {Gianeen:"Patrick", Patrick:"Gianeen", Dad:"Mom", Mom:"Dad"};
 // ========================
@@ -530,7 +533,8 @@ const Car=(()=>{const el=$('car'),items=[...el.querySelectorAll('.ci')],dots=[..
 $('carGo').onclick=()=>showFly();
 $('flyNext').onclick=()=>show('s-album');
 $('albBack').onclick=()=>show('s-fly');
-$('photos').onclick=()=>{if(PHOTOS_URL)location.href=PHOTOS_URL;else alert('Family Photos is coming soon!')};
+$('photos').onclick=()=>{location.href=PHOTOS_WEB};
+$('photosApp').onclick=()=>{if(PHOTOS_URL)location.href=PHOTOS_URL;else alert('The app is coming soon!')};
 tilt($('pw'));
 // floating sparkles
 setInterval(()=>{if(!document.querySelector('#s-pack.on,#s-card.on'))return;const s=document.createElement('div');s.className='sparkle';s.style.left=Math.random()*100+'vw';s.style.top='100vh';document.body.appendChild(s);setTimeout(()=>s.remove(),3000)},500);
